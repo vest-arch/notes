@@ -1,9 +1,9 @@
 // Carnet : met l'app en cache pour qu'elle marche hors ligne. Ne touche jamais aux données.
-const CACHE = 'carnet-2.1.0';
+const CACHE = 'carnet-2.2.0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

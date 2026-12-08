@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aZtqkoC4Da9fxdaiWw3S0Zg+XpXnjTQNpq/E7EVFX48='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-20Tpidh1TL45EATvKm82ZihnJyWEOAgGcJQwGbswvu0='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e1013">
@@ -214,6 +214,23 @@ input[type=date].in,input[type=month].in{color-scheme:dark}
 .ib.on{color:var(--att)}
 body.hide-amt .note-prev{filter:blur(6px)}
 #sheet .panel.notesheet{max-height:96vh}
+/* ---------- code rapide ---------- */
+.pinlock .mark{width:58px;height:58px;margin-bottom:12px}
+.pinlock h1{margin-bottom:2px}
+.pinlock #pin-sub{margin:0 0 20px}
+.dots{display:flex;justify-content:center;gap:15px;margin:0 0 10px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--line2);transition:background .12s,border-color .12s,box-shadow .12s}
+.dots i.on{background:var(--a1);border-color:var(--a1);box-shadow:0 0 10px rgba(94,225,255,.55)}
+.dots.shake{animation:shake .32s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.pinlock #msg{min-height:21px;margin:0 0 10px}
+.pad{display:grid;grid-template-columns:repeat(3,76px);justify-content:center;gap:14px 22px;margin:0 auto 22px}
+.pad button{width:76px;height:76px;border-radius:50%;border:1px solid var(--line2);background:rgba(150,170,255,.07);font-size:27px;font-weight:450;color:var(--ink);display:flex;align-items:center;justify-content:center;transition:background .1s,border-color .1s}
+.pad button:active{background:rgba(94,225,255,.18);border-color:var(--a1)}
+.pad button[data-k="del"]{border-color:transparent;background:none;color:var(--ink2)}
+.pad button svg{width:27px;height:27px}
+@media (max-height:700px){.pad{grid-template-columns:repeat(3,66px);gap:10px 20px}.pad button{width:66px;height:66px}.pinlock .mark{display:none}}
+@media (prefers-reduced-motion:reduce){.dots.shake{animation:none}}
 
 </style>
 </head>
@@ -224,12 +241,14 @@ body.hide-amt .note-prev{filter:blur(6px)}
 <script>'use strict';
 (() => {
   // ================= Constantes =================
-  const APP_VERSION = '2.1';
+  const APP_VERSION = '2.2';
   const DB_NAME = 'carnet';
   const STORE = 'kv';
   const DEMO = false; /*__DEMO_FLAG__*/
   const DEMO_SEED = null; /*__DEMO_SEED__*/
   const ITER = DEMO ? 100000 : 600000;
+  const PIN_ITER = DEMO ? 50000 : 210000; // dérivation du code rapide
+  const PIN_TRIES = 3; // codes faux avant de redemander la phrase
   const DATA_VERSION = 2;
   const BG_LOCK_MS = 30000;
   const COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
@@ -300,6 +319,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
   function hpush(st) { try { history.pushState(st, ''); } catch (e) { } }
 
   const P = {
+    bksp: '<path d="M21 5H8.5L3 12l5.5 7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>',
     home: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.5" ry="5.5"/><circle cx="20" cy="9.6" r="1.3" fill="currentColor" stroke="none"/>',
     flux: '<path d="M3 12h3l3-7 4 14 3-7h5"/>',
     att: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -332,6 +352,8 @@ body.hide-amt .note-prev{filter:blur(6px)}
   const icon = n => svgI(P[n]);
   const glyphSvg = g => svgI(GLYPHS[g] || GLYPHS.autre);
   const MARK = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ee1ff"/><stop offset="1" stop-color="#8f7cff"/></linearGradient></defs><ellipse cx="16" cy="16" rx="13.5" ry="7.5" fill="none" stroke="url(#mk)" stroke-width="1.6" transform="rotate(-22 16 16)"/><circle cx="16" cy="16" r="4.2" fill="url(#mk)"/><circle cx="27" cy="10.6" r="1.9" fill="#5ee1ff"/></svg>';
+  const plus0 = v => (Math.round(v) ? '+' : '') + eur0(v);
+  const minus0 = v => (Math.round(v) ? '−' : '') + eur0(v);
   function glyphBadge(p, size) { return `<span class="glyph ${size || ''}" style="--c:${safeColor(p ? p.color : '#5f6893')}">${glyphSvg(p ? p.glyph : 'autre')}</span>`; }
 
   // ================= Chiffrement =================
@@ -339,7 +361,10 @@ body.hide-amt .note-prev{filter:blur(6px)}
   function fromB64(str) { const s = atob(str); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
   const TE = new TextEncoder(), TD = new TextDecoder();
   async function baseKey(pass) { return crypto.subtle.importKey('raw', TE.encode(pass.normalize('NFC')), 'PBKDF2', false, ['deriveKey', 'deriveBits']); }
-  async function deriveKey(pass, salt, iter) { const b = await baseKey(pass); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+  // deriveBits(256) + import = exactement la même clé que deriveKey(AES-GCM 256) : les carnets existants s'ouvrent à l'identique
+  async function aesKey(raw) { return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); }
+  async function deriveVault(pass, salt, iter) { const b = await baseKey(pass); const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, b, 256)); return { key: await aesKey(raw), raw }; }
+  async function deriveKey(pass, salt, iter) { const r = await deriveVault(pass, salt, iter); r.raw.fill(0); return r.key; }
   async function deriveHash(pass, salt, iter) { const b = await baseKey(pass); const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, b, 256); return toB64(new Uint8Array(bits)); }
   async function seal(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, TE.encode(JSON.stringify(obj))); return { iv: toB64(iv), ct: toB64(new Uint8Array(ct)) }; }
   async function unseal(key, iv, ct) { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(iv) }, key, fromB64(ct)); return JSON.parse(TD.decode(pt)); }
@@ -377,7 +402,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
   }
 
   // ================= État =================
-  const S = { key: null, data: null, sec: null, view: 'home', param: null, stack: [], period: 'month', month: curMonth(), f: { pole: '', q: '' }, attTab: 'in', hide: false, lastActivity: Date.now(), hiddenAt: 0, bgTimer: null, ignorePop: false, qa: null, csv: null, pendingImport: null, landed: false, notesTab: 'notes', nb: '', nq: '', simFactor: 1, onSheetClose: null };
+  const S = { key: null, data: null, sec: null, view: 'home', param: null, stack: [], period: 'month', month: curMonth(), f: { pole: '', q: '' }, attTab: 'in', hide: false, lastActivity: Date.now(), hiddenAt: 0, bgTimer: null, ignorePop: false, qa: null, csv: null, pendingImport: null, landed: false, notesTab: 'notes', nb: '', nq: '', simFactor: 1, onSheetClose: null, quick: null, pinPress: null, updateReady: false };
 
   function emptyData() {
     return {
@@ -405,6 +430,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
   }
 
   async function createVault(pass, maxFails, data) {
+    endQuick();
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const key = await deriveKey(pass, salt, ITER);
     const { iv, ct } = await seal(key, data);
@@ -419,9 +445,14 @@ body.hide-amt .note-prev{filter:blur(6px)}
     if (!vault) return { wiped: true };
     sec.fails = (sec.fails || 0) + 1;
     await kvPut({ sec }); // compté avant l'essai : fermer l'app pendant le calcul ne remet pas le compteur à zéro
-    let key = null, data = null;
-    try { key = await deriveKey(pass, fromB64(vault.salt), vault.iter); data = await unseal(key, vault.iv, vault.ct); } catch (e) { data = null; }
-    if (data) { sec.fails = 0; await kvPut({ sec }); S.key = key; S.data = normalize(data); S.sec = sec; return { ok: true }; }
+    let key = null, data = null, raw = null;
+    try { const r = await deriveVault(pass, fromB64(vault.salt), vault.iter); key = r.key; raw = r.raw; data = await unseal(key, vault.iv, vault.ct); } catch (e) { data = null; }
+    if (data) {
+      sec.fails = 0; await kvPut({ sec }); S.key = key; S.data = normalize(data); S.sec = sec;
+      try { await armQuick(raw); } catch (e) { endQuick(); }
+      raw.fill(0); return { ok: true };
+    }
+    if (raw) raw.fill(0);
     if (sec.duress) {
       const h = await deriveHash(pass, fromB64(sec.duress.salt), vault.iter);
       if (safeEq(h, sec.duress.hash)) { const mf = sec.maxFails; await wipeStorage(); await createVault(pass, mf, emptyData()); return { ok: true }; }
@@ -446,7 +477,55 @@ body.hide-amt .note-prev{filter:blur(6px)}
     flushPersist(); S.onSheetClose = null;
     S.key = null; S.data = null; S.qa = null; S.csv = null; S.pendingImport = null; S.hide = false; S.stack = [];
     const sh = $('#sheet'); sh.classList.remove('open'); sh.innerHTML = '';
+    const tt = $('#toast'); if (tt) tt.classList.remove('show');
+    if (quickOpen()) { renderPin(); return; }
+    endQuick();
+    if (S.updateReady) { location.reload(); return; }
     renderLock();
+  }
+
+  // ================= Code rapide =================
+  // Après la phrase secrète, la clé du carnet reste en mémoire, chiffrée par une clé tirée du code à 6 chiffres.
+  // Rien de plus n'est écrit sur le disque : fermer l'app, passer le délai ou rater 3 codes efface cette copie.
+  const quickOpen = () => !!(S.quick && Date.now() < S.quick.until);
+  const minsLeft = () => (S.quick ? Math.max(1, Math.ceil((S.quick.until - Date.now()) / 60000)) : 0);
+  const quickDur = n => (n >= 60 ? '1 h' : n + ' min');
+  function endQuick() { if (S.quick) { S.quick.ct.fill(0); S.quick = null; } }
+  async function armQuick(raw) {
+    endQuick();
+    const q = S.data && S.data.settings.quick; if (!q || !raw) return;
+    const kp = await aesKey(fromB64(q.k));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kp, raw));
+    S.quick = { iv, ct, salt: fromB64(q.salt), iter: q.iter, until: Date.now() + q.min * 60000, tries: 0 };
+  }
+  async function tryPin(pin) {
+    const q = S.quick;
+    if (!quickOpen()) { endQuick(); return { expired: true }; }
+    q.tries++;
+    let raw = null;
+    try {
+      const b = await baseKey(pin);
+      const kp = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: q.salt, iterations: q.iter, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      raw = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: q.iv }, kp, q.ct));
+    } catch (e) { raw = null; }
+    if (!raw) { if (q.tries >= PIN_TRIES) { endQuick(); return { tooMany: true }; } return { left: PIN_TRIES - q.tries }; }
+    try {
+      const key = await aesKey(raw); raw.fill(0);
+      const vault = await kvGet('vault');
+      const data = await unseal(key, vault.iv, vault.ct);
+      q.tries = 0; S.key = key; S.data = normalize(data); S.sec = (await kvGet('sec')) || S.sec;
+      return { ok: true };
+    } catch (e) { raw.fill(0); endQuick(); return { error: true }; }
+  }
+  function weakPin(p) {
+    const d = [...p].map(Number);
+    const asc = d.every((x, i) => !i || x === (d[i - 1] + 1) % 10), desc = d.every((x, i) => !i || x === (d[i - 1] + 9) % 10);
+    return asc || desc || /^(\d)\1+$/.test(p) || /^(\d\d)\1\1$/.test(p) || /^(\d\d\d)\1$/.test(p);
+  }
+  function checkQuick() {
+    if (S.quick && Date.now() >= S.quick.until) { endQuick(); if (!S.key && $('#pad')) renderLock('Le délai du code rapide est passé : saisis ta phrase secrète.'); return; }
+    if (!S.key && S.quick) { const el = $('#pin-sub'); if (el) el.textContent = `Code rapide, encore ${minsLeft()} min`; }
   }
 
   // ================= Données : aides =================
@@ -570,6 +649,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
       case 'amount': return `<label class="f">${lab}<input class="in" id="${id}" inputmode="decimal" autocomplete="off" value="${esc(fmtInput(f.value))}" placeholder="${esc(f.placeholder || '0,00')}">${hint}</label>`;
       case 'color': return `<div class="f">${lab}<div class="swatches" data-sw="${id}">${COLORS.map(c => `<button type="button" aria-label="${c}" data-v="${c}" class="${c === f.value ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div><input type="hidden" id="${id}" value="${esc(safeColor(f.value))}"></div>`;
       case 'glyph': return `<div class="f">${lab}<div class="glyphs" data-sw="${id}">${Object.keys(GLYPHS).map(g => `<button type="button" aria-label="${esc(GLYPH_LABEL[g])}" data-v="${g}" class="${g === f.value ? 'on' : ''}">${glyphSvg(g)}</button>`).join('')}</div><input type="hidden" id="${id}" value="${esc(GLYPHS[f.value] ? f.value : 'autre')}"></div>`;
+      case 'pin': return `<label class="f">${lab}<input class="in pin" id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">${hint}</label>`;
       case 'html': return f.html;
       default: return `<label class="f">${lab}<input class="in" id="${id}" type="${f.type || 'text'}" value="${esc(f.value ?? '')}" ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} autocomplete="off" ${f.type === 'password' ? 'autocapitalize="off" spellcheck="false"' : ''}>${hint}</label>`;
     }
@@ -582,7 +662,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
       if (f.type === 'checkbox') v[f.id] = el.checked;
       else if (f.type === 'amount') v[f.id] = parseAmount(el.value);
       else if (f.type === 'sign') v[f.id] = Number(el.value) < 0 ? -1 : 1;
-      else if (f.type === 'password') v[f.id] = el.value;
+      else if (f.type === 'password' || f.type === 'pin') v[f.id] = el.value;
       else v[f.id] = el.value.trim();
     }
     return v;
@@ -663,6 +743,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     });
   }
   function renderLock(msg, isErr) {
+    endQuick(); S.pinPress = null;
     document.body.className = '';
     $('#root').innerHTML = `<div class="lock">${MARK}
       <h1 class="ctr">Carnet</h1>
@@ -688,6 +769,40 @@ body.hide-amt .note-prev{filter:blur(6px)}
       else renderLock(`Phrase incorrecte. ${r.left} essai${r.left > 1 ? 's' : ''} avant effacement.`, true);
     });
   }
+  function renderPin(msg, isErr) {
+    document.body.className = '';
+    $('#root').innerHTML = `<div class="lock pinlock">${MARK}
+      <h1 class="ctr">Carnet</h1>
+      <p class="ctr small mut" id="pin-sub">Code rapide, encore ${minsLeft()} min</p>
+      <div class="dots" id="dots" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
+      <p class="ctr small ${isErr ? 'neg' : 'mut'}" id="msg" role="status">${esc(msg || '')}</p>
+      <div class="pad" id="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}<span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Effacer le dernier chiffre">${icon('bksp')}</button></div>
+      <button class="btn block" id="use-pass">Utiliser la phrase secrète</button>
+    </div>`;
+    let code = '', busy = false;
+    const dots = $('#dots'), out = $('#msg');
+    const paint = () => dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < code.length));
+    const press = async k => {
+      if (busy) return;
+      if (k === 'del') { code = code.slice(0, -1); paint(); return; }
+      if (code.length >= 6) return;
+      code += k; paint();
+      if (code.length < 6) return;
+      busy = true; out.className = 'ctr small mut'; out.innerHTML = '<span class="spin2"></span>';
+      let r; try { r = await tryPin(code); } catch (er) { console.error(er); endQuick(); r = { error: true }; }
+      code = '';
+      if (r.ok) { resumeApp(); return; }
+      if (r.expired) { renderLock('Le délai du code rapide est passé : saisis ta phrase secrète.'); return; }
+      if (r.tooMany) { renderLock(`${PIN_TRIES} codes incorrects : saisis ta phrase secrète.`, true); return; }
+      if (r.error) { renderLock('Erreur de lecture du stockage : saisis ta phrase secrète.', true); return; }
+      busy = false; paint();
+      dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+      out.className = 'ctr small neg'; out.textContent = `Code incorrect. ${r.left} essai${r.left > 1 ? 's' : ''} avant la phrase secrète.`;
+    };
+    S.pinPress = press;
+    $('#pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) press(b.dataset.k); });
+    $('#use-pass').addEventListener('click', () => renderLock());
+  }
   function askBackupPass(bk, onOk) {
     return formSheet({
       title: 'Phrase de la sauvegarde', saveLabel: 'Déchiffrer', keepOpen: true, focus: 'p',
@@ -703,6 +818,12 @@ body.hide-amt .note-prev{filter:blur(6px)}
   // ================= Coquille de l'app =================
   function startApp() {
     S.view = 'home'; S.param = null; S.stack = []; S.period = 'month'; S.month = curMonth(); S.f = { pole: '', q: '' }; S.hide = false; S.lastActivity = Date.now(); S.landed = false;
+    if (genRecurring()) persist();
+    renderApp();
+  }
+  function resumeApp() {
+    S.pinPress = null; S.stack = []; S.hide = false; S.lastActivity = Date.now(); S.landed = false;
+    if (!TABS.includes(S.view)) { S.view = 'home'; S.param = null; }
     if (genRecurring()) persist();
     renderApp();
   }
@@ -818,7 +939,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     if (d.poles.length && (!lb || Date.now() - lb > 14 * 864e5)) h += banner('warn', lb ? `Dernière sauvegarde il y a ${Math.floor((Date.now() - lb) / 864e5)} jours` : 'Pas encore de sauvegarde chiffrée', 'backup', '', 'Sauvegarder');
     const st = stats(null);
     if (d.poles.length) h += `<div class="hero">${orbit()}</div>`;
-    h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">+${eur0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">−${eur0(-st.out)}</b></div><div class="kpi tap" data-act="tab" data-v="att"><span>Attendus nets</span><b class="amt attc">${eur0(st.recv + st.pay, true)}</b></div></div>`;
+    h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi tap" data-act="tab" data-v="att"><span>Attendus nets</span><b class="amt attc">${eur0(st.recv + st.pay, true)}</b></div></div>`;
     const ps = livePoles();
     if (ps.length) {
       h += `<section class="panel"><div class="ph"><h2>Pôles</h2><button class="lnk" data-act="go" data-v="poles">Gérer</button></div>`;
@@ -834,7 +955,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     const att = openAtt(null).slice().sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
     if (att.length) {
       const tot = st.recv + -st.pay || 1;
-      h += `<section class="panel"><div class="ph"><h2>Attendus</h2><button class="lnk" data-act="tab" data-v="att">Tout voir</button></div><div class="dual"><div><span>À recevoir</span><b class="amt pos">+${eur0(st.recv)}</b></div><div style="text-align:right"><span>À payer</span><b class="amt neg">−${eur0(-st.pay)}</b></div></div><div class="dualbar">${st.recv ? `<i class="in" style="flex:${(st.recv / tot).toFixed(4)}"></i>` : ''}${st.pay ? `<i class="out" style="flex:${(-st.pay / tot).toFixed(4)}"></i>` : ''}</div>`;
+      h += `<section class="panel"><div class="ph"><h2>Attendus</h2><button class="lnk" data-act="tab" data-v="att">Tout voir</button></div><div class="dual"><div><span>À recevoir</span><b class="amt pos">${plus0(st.recv)}</b></div><div style="text-align:right"><span>À payer</span><b class="amt neg">${minus0(-st.pay)}</b></div></div><div class="dualbar">${st.recv ? `<i class="in" style="flex:${(st.recv / tot).toFixed(4)}"></i>` : ''}${st.pay ? `<i class="out" style="flex:${(-st.pay / tot).toFixed(4)}"></i>` : ''}</div>`;
       h += att.slice(0, 4).map(a => attRow(a)).join('') + `</section>`;
     }
     h += prepPanel();
@@ -856,7 +977,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     let h = `<div class="polehead">${glyphBadge(p, 'big')}<div style="min-width:0"><h1>${esc(p.name)}</h1><small>${p.source === 'fiche' ? `<span class="tag fiche" style="margin:0 6px 0 0">Fiche Claude</span>${lf ? `dernière : ${esc(monthLabel(lf.period))}, importée le ${esc(dateLabel(isoOf(new Date(lf.at)), true))}` : 'en attente de la première fiche'}` : '<span class="tag" style="margin:0 6px 0 0">Interne</span>tenu dans l\'app'}${p.status === 'projet' ? ' · en projet' : ''}</small></div></div>`;
     if (p.note) h += `<div class="note">${esc(p.note)}</div>`;
     h += periodCtl();
-    h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">+${eur0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">−${eur0(-st.out)}</b></div><div class="kpi"><span>Net</span><b class="amt ${cls(st.net)}">${eur0(st.net, true)}</b></div><div class="kpi"><span>À recevoir</span><b class="amt pos">+${eur0(st.recv)}</b></div><div class="kpi"><span>À payer</span><b class="amt neg">−${eur0(-st.pay)}</b></div><div class="kpi tap" data-act="solde-add" data-id="${esc(p.id)}"><span>Solde</span><b class="amt">${st.hasSolde ? eur0(st.solde) : '—'}</b></div></div>`;
+    h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi"><span>Net</span><b class="amt ${cls(st.net)}">${eur0(st.net, true)}</b></div><div class="kpi"><span>À recevoir</span><b class="amt pos">${plus0(st.recv)}</b></div><div class="kpi"><span>À payer</span><b class="amt neg">${minus0(-st.pay)}</b></div><div class="kpi tap" data-act="solde-add" data-id="${esc(p.id)}"><span>Solde</span><b class="amt">${st.hasSolde ? eur0(st.solde) : '—'}</b></div></div>`;
     h += `<div class="note" style="display:flex;justify-content:space-between;gap:10px"><span>Net + attendus</span><b class="amt ${cls(st.proj)}" style="color:inherit">${eur(st.proj, true)}</b></div>`;
     h += `<div class="actrow"><button class="btn" data-act="add-in" data-id="${esc(p.id)}">${icon('plus')} Opération</button><button class="btn" data-act="att-add" data-id="${esc(p.id)}">${icon('att')} Attendu</button></div>`;
     const cats = catBreakdown(p.id);
@@ -964,7 +1085,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     const all = S.data.attendus;
     const open = all.filter(a => a.status === 'open');
     const recv = open.filter(a => a.amount >= 0), pay = open.filter(a => a.amount < 0);
-    let h = fluxSeg() + `<div class="kpis k2"><div class="kpi"><span>À recevoir</span><b class="amt pos">+${eur0(sum(recv.map(a => a.amount)))}</b></div><div class="kpi"><span>À payer</span><b class="amt neg">−${eur0(-sum(pay.map(a => a.amount)))}</b></div></div>`;
+    let h = fluxSeg() + `<div class="kpis k2"><div class="kpi"><span>À recevoir</span><b class="amt pos">${plus0(sum(recv.map(a => a.amount)))}</b></div><div class="kpi"><span>À payer</span><b class="amt neg">${minus0(-sum(pay.map(a => a.amount)))}</b></div></div>`;
     h += `<div class="seg wide"><button data-act="att-tab" data-v="in" class="${S.attTab === 'in' ? 'on' : ''}">À recevoir (${recv.length})</button><button data-act="att-tab" data-v="out" class="${S.attTab === 'out' ? 'on' : ''}">À payer (${pay.length})</button><button data-act="att-tab" data-v="done" class="${S.attTab === 'done' ? 'on' : ''}">Réglés</button></div>`;
     const list = S.attTab === 'in' ? recv : S.attTab === 'out' ? pay : all.filter(a => a.status === 'done').sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || '')).slice(0, 30);
     if (!list.length) h += `<div class="empty">${S.attTab === 'done' ? 'Rien de réglé pour l\'instant.' : 'Rien en attente ici.'}</div>`;
@@ -1527,7 +1648,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     askBackupPass(bk, async data => {
       data = normalize(data);
       openSheet(`<h2>Remplacer les données ?</h2><div class="note">La sauvegarde contient ${data.poles.length} pôle(s), ${data.ops.length} opération(s), ${data.attendus.length} attendu(s). Tout ce qui est dans le carnet actuel sera remplacé. Ta phrase secrète actuelle reste la même.</div><div class="actions"><button class="btn" data-act="sheet-close">Annuler</button><button class="btn danger" id="rb-go">Remplacer</button></div>`);
-      $('#rb-go').addEventListener('click', e => armConfirm(e.currentTarget, 'Confirmer ?', () => { S.data = data; persist(); closeSheet(); goTab('home'); toast('Sauvegarde restaurée'); }));
+      $('#rb-go').addEventListener('click', e => armConfirm(e.currentTarget, 'Confirmer ?', () => { data.settings.quick = S.data.settings.quick || null; S.data = data; persist(); closeSheet(); goTab('home'); toast('Sauvegarde restaurée'); }));
     });
   }
 
@@ -1604,6 +1725,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     return `<section class="panel"><div class="ph"><h2>Sécurité</h2></div>
       <div class="li"><div class="t"><b>Phrase secrète</b><small class="wrap">Chiffrement AES-256, clé dérivée de ta phrase</small></div><button class="btn sm" data-act="set-pass">Changer</button></div>
       <div class="li"><div class="t"><b>Code panique</b><small class="wrap">${sec.duress ? 'Défini' : 'Non défini'}. Saisi à la place de ta phrase, il efface tout et ouvre un carnet vide.</small></div><div class="row" style="gap:6px">${sec.duress ? '<button class="btn sm danger" data-act="del-duress">Retirer</button>' : ''}<button class="btn sm" data-act="set-duress">${sec.duress ? 'Changer' : 'Définir'}</button></div></div>
+      <div class="li"><div class="t"><b>Code rapide</b><small class="wrap">${st.quick ? `Actif ${quickDur(st.quick.min)} après ta phrase secrète${quickOpen() ? `, encore ${minsLeft()} min` : ''}. Rouvre le carnet autant de fois que tu veux pendant ce temps.` : 'Désactivé. Un code à 6 chiffres pour rouvrir le carnet pendant un temps limité après ta phrase.'}</small></div><div class="row" style="gap:6px">${st.quick ? '<button class="btn sm danger" data-act="del-quick">Retirer</button>' : ''}<button class="btn sm" data-act="set-quick">${st.quick ? 'Changer' : 'Activer'}</button></div></div>
       <div class="li"><div class="t"><b>Effacement automatique</b><small>Après ce nombre d'essais ratés</small></div><select class="in sm" style="width:auto" data-chg="set-maxfails">${[3, 5, 7, 10].map(n => `<option value="${n}" ${n === sec.maxFails ? 'selected' : ''}>${n} essais</option>`).join('')}</select></div>
       <div class="li"><div class="t"><b>Verrouillage auto</b><small>Sans activité pendant</small></div><select class="in sm" style="width:auto" data-chg="set-autolock">${[1, 2, 5, 10, 15].map(n => `<option value="${n}" ${n === st.autolockMin ? 'selected' : ''}>${n} min</option>`).join('')}</select></div>
       <div class="li"><label class="chk" style="flex:1"><input type="checkbox" data-chg="set-bglock" ${st.lockOnHide ? 'checked' : ''}><span>Verrouiller 30 s après être passé sur une autre app</span></label></div>
@@ -1645,11 +1767,42 @@ body.hide-amt .note-prev{filter:blur(6px)}
         if (v.n1 !== v.n2) return 'Les deux saisies ne correspondent pas';
         if (S.sec && S.sec.duress && safeEq(await deriveHash(v.n1, fromB64(S.sec.duress.salt), vault.iter), S.sec.duress.hash)) return 'Elle doit être différente du code panique';
         const salt = crypto.getRandomValues(new Uint8Array(16));
-        const key = await deriveKey(v.n1, salt, ITER);
+        const { key, raw } = await deriveVault(v.n1, salt, ITER);
         const { iv, ct } = await seal(key, S.data);
         await chain;
         await kvPut({ vault: Object.assign({}, vault, { salt: toB64(salt), iter: ITER, iv, ct }) });
-        S.key = key; toast('Phrase changée. Pense à refaire une sauvegarde.');
+        S.key = key;
+        try { await armQuick(raw); } catch (e) { endQuick(); } finally { raw.fill(0); }
+        toast('Phrase changée. Pense à refaire une sauvegarde.');
+      }
+    });
+  }
+  function setQuick() {
+    const q = S.data.settings.quick;
+    formSheet({
+      title: 'Code rapide', focus: 'cur', saveLabel: q ? 'Enregistrer' : 'Activer',
+      intro: `<div class="note">Après ta phrase secrète, ce code à 6 chiffres rouvre le carnet autant de fois que tu veux pendant la durée choisie. Ensuite, ou après ${PIN_TRIES} codes faux, la phrase est redemandée. Sous la contrainte : ${PIN_TRIES} codes faux ramènent à la phrase, où ton code panique efface tout.</div>`,
+      fields: [
+        { id: 'cur', type: 'password', label: 'Phrase secrète actuelle' },
+        { id: 'p1', type: 'pin', label: 'Code à 6 chiffres' },
+        { id: 'p2', type: 'pin', label: 'Confirmation du code' },
+        { id: 'min', type: 'select', label: 'Valable après la phrase secrète', options: [15, 30, 60].map(n => ({ v: String(n), t: n === 60 ? '1 heure' : n + ' minutes' })), value: String(q ? q.min : 30) }
+      ],
+      onSave: async v => {
+        if (!/^\d{6}$/.test(v.p1)) return 'Le code doit faire exactement 6 chiffres';
+        if (v.p1 !== v.p2) return 'Les deux codes ne correspondent pas';
+        if (weakPin(v.p1)) return 'Code trop simple : évite les suites et les chiffres répétés';
+        const vault = await kvGet('vault');
+        let r = null;
+        try { r = await deriveVault(v.cur, fromB64(vault.salt), vault.iter); await unseal(r.key, vault.iv, vault.ct); } catch (e) { if (r) r.raw.fill(0); return 'Phrase secrète incorrecte'; }
+        try {
+          if (S.sec && S.sec.duress && safeEq(await deriveHash(v.p1, fromB64(S.sec.duress.salt), vault.iter), S.sec.duress.hash)) return 'Le code doit être différent du code panique';
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          S.data.settings.quick = { salt: toB64(salt), k: await deriveHash(v.p1, salt, PIN_ITER), iter: PIN_ITER, min: [15, 30, 60].includes(Number(v.min)) ? Number(v.min) : 30 };
+          await persist();
+          await armQuick(r.raw);
+        } finally { r.raw.fill(0); }
+        toast(q ? 'Code rapide modifié' : 'Code rapide activé');
       }
     });
   }
@@ -1677,7 +1830,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
       fields: [{ id: 'w', label: 'Tape EFFACER pour confirmer' }],
       onSave: async v => {
         if (v.w !== 'EFFACER') return 'Tape EFFACER en majuscules';
-        S.key = null; S.data = null; S.sec = null;
+        endQuick(); S.key = null; S.data = null; S.sec = null;
         await wipeStorage(); closeSheet(); renderSetup('Le carnet a été effacé.');
       }
     });
@@ -1857,7 +2010,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     const f = S.simFactor || 1, c = simCompute(s, f), p = pole(s.poleId);
     let h = `<div class="polehead"><span class="glyph big" style="--c:${p ? safeColor(p.color) : '#8f7cff'}">${icon('sim')}</span><div style="min-width:0"><h1>${esc(s.name)}</h1><small>${esc(p ? p.name : 'Sans pôle')} · départ ${esc(monthLabel(s.start))}${s.committed ? ` · passée en attendus le ${esc(dateLabel(s.committed, true))}` : ''}</small></div></div>`;
     h += `<div class="seg wide"><button data-act="sim-factor" data-v="0.8" class="${f === 0.8 ? 'on' : ''}">Prudent −20 %</button><button data-act="sim-factor" data-v="1" class="${f === 1 ? 'on' : ''}">Prévu</button><button data-act="sim-factor" data-v="1.2" class="${f === 1.2 ? 'on' : ''}">Optimiste +20 %</button></div>`;
-    h += `<div class="kpis"><div class="kpi"><span>Sorties</span><b class="amt neg">−${eur0(-c.out)}</b></div><div class="kpi"><span>Entrées</span><b class="amt pos">+${eur0(c.inn)}</b></div><div class="kpi"><span>Gain net</span><b class="amt ${cls(c.net)}">${eur0(c.net, true)}</b></div><div class="kpi"><span>Rendement</span><b class="amt">${pct(c.roi)}</b></div><div class="kpi"><span>Mise récupérée</span><b>${c.payback != null ? 'en ' + esc(durLabel(c.payback)) : (c.minCum < 0 ? 'jamais' : 'tout de suite')}</b></div><div class="kpi"><span>Besoin max</span><b class="amt ${c.minCum < 0 ? 'neg' : ''}">${c.minCum < 0 ? '−' + eur0(-c.minCum) : '0 €'}</b></div></div>`;
+    h += `<div class="kpis"><div class="kpi"><span>Sorties</span><b class="amt neg">${minus0(-c.out)}</b></div><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(c.inn)}</b></div><div class="kpi"><span>Gain net</span><b class="amt ${cls(c.net)}">${eur0(c.net, true)}</b></div><div class="kpi"><span>Rendement</span><b class="amt">${pct(c.roi)}</b></div><div class="kpi"><span>Mise récupérée</span><b>${c.payback != null ? 'en ' + esc(durLabel(c.payback)) : (c.minCum < 0 ? 'jamais' : 'tout de suite')}</b></div><div class="kpi"><span>Besoin max</span><b class="amt ${c.minCum < 0 ? 'neg' : ''}">${c.minCum < 0 ? '−' + eur0(-c.minCum) : '0 €'}</b></div></div>`;
     h += `<div class="note" style="display:flex;justify-content:space-between;gap:10px"><span>Rendement annuel (TRI)</span><b class="amt" style="color:inherit">${pct(c.irr)}</b></div>`;
     h += `<section class="panel"><div class="ph"><h2>Trésorerie cumulée</h2><small>sur ${esc(durLabel(c.H))}</small></div>${(s.lines || []).length ? simChart(c, s) : '<div class="empty">Ajoute des lignes pour voir la projection.</div>'}</section>`;
     const parts = (s.lines || []).map((l, j) => ({ l, v: c.per[j] })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
@@ -2007,6 +2160,8 @@ body.hide-amt .note-prev{filter:blur(6px)}
     'export-csv': () => exportCsv(),
     'set-pass': () => changePass(),
     'set-duress': () => setDuress(),
+    'set-quick': () => setQuick(),
+    'del-quick': t => armConfirm(t, 'Confirmer ?', async () => { S.data.settings.quick = null; endQuick(); await persist(); render(); toast('Code rapide retiré'); }),
     'del-duress': t => armConfirm(t, 'Confirmer ?', async () => { S.sec.duress = null; await saveSec(); render(); toast('Code panique retiré'); }),
     'wipe-now': () => wipeNow(),
     'notes-tab': t => { S.notesTab = t.dataset.v; render(); },
@@ -2061,13 +2216,15 @@ body.hide-amt .note-prev{filter:blur(6px)}
   // ================= Verrouillage automatique =================
   ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => document.addEventListener(ev, () => { S.lastActivity = Date.now(); }, { passive: true, capture: true }));
   setInterval(() => { if (S.key && S.data && Date.now() - S.lastActivity > S.data.settings.autolockMin * 60000) lock(); }, 10000);
+  setInterval(checkQuick, 5000);
+  document.addEventListener('keydown', e => { if (S.key || !S.pinPress || !$('#pad')) return; if (/^\d$/.test(e.key)) S.pinPress(e.key); else if (e.key === 'Backspace') S.pinPress('del'); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       S.hiddenAt = Date.now(); document.body.classList.add('veil');
       clearTimeout(S.bgTimer);
       if (S.key && S.data && S.data.settings.lockOnHide) S.bgTimer = setTimeout(lock, BG_LOCK_MS);
     } else {
-      document.body.classList.remove('veil'); clearTimeout(S.bgTimer);
+      document.body.classList.remove('veil'); clearTimeout(S.bgTimer); checkQuick();
       if (S.key && S.data && ((S.data.settings.lockOnHide && Date.now() - S.hiddenAt > BG_LOCK_MS) || Date.now() - S.lastActivity > S.data.settings.autolockMin * 60000)) lock();
     }
   });
@@ -2120,7 +2277,11 @@ body.hide-amt .note-prev{filter:blur(6px)}
     startApp();
   }
   async function boot() {
-    if (!DEMO && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js').catch(() => { });
+    if (!DEMO && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      const had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('./sw.js').catch(() => { });
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; if (!S.key && !S.quick) location.reload(); else S.updateReady = true; });
+    }
     if (!window.crypto || !crypto.subtle || (!DEMO && !window.indexedDB)) { $('#root').innerHTML = '<div class="lock"><p class="ctr">Ce navigateur ne permet pas le chiffrement local. Ouvre l\'app depuis une adresse https.</p></div>'; return; }
     if (DEMO) { await demoBoot(); return; }
     let v = null;
