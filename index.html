@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-20Tpidh1TL45EATvKm82ZihnJyWEOAgGcJQwGbswvu0='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EhukaJLNBPLPTENpeW7zp/bd2hT9qUdeWD+H0L5iAUk='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e1013">
@@ -231,6 +231,20 @@ body.hide-amt .note-prev{filter:blur(6px)}
 .pad button svg{width:27px;height:27px}
 @media (max-height:700px){.pad{grid-template-columns:repeat(3,66px);gap:10px 20px}.pad button{width:66px;height:66px}.pinlock .mark{display:none}}
 @media (prefers-reduced-motion:reduce){.dots.shake{animation:none}}
+/* ---------- consultation ---------- */
+.rotag{font-size:12px;font-weight:560;color:#f8d58f;border:1px solid rgba(247,193,90,.4);border-radius:20px;padding:3px 10px;margin-right:4px;white-space:nowrap}
+body.ro [data-act=add-in],body.ro [data-act=att-add],body.ro [data-act=att-done],body.ro [data-act=asset-add],body.ro [data-act=debt-add],body.ro [data-act=debt-add-from],body.ro [data-act=pole-add],body.ro [data-act=note-add],body.ro [data-act=nb-add],body.ro [data-act=sim-add],body.ro [data-act=sim-line-add],body.ro [data-act=rec-add],body.ro [data-act=rule-add],body.ro [data-act=cat-add],body.ro [data-act=atype-add],body.ro .actrow,body.ro :not(.kpi)[data-act=solde-add]{display:none!important}
+/* ---------- grand écran (tablette, ordinateur) ---------- */
+@media (min-width:900px){
+  #root{max-width:1180px}
+  header.top{padding-left:22px;padding-right:16px}
+  main{padding-left:22px;padding-right:22px}
+  main[data-v=home],main[data-v=pole],main[data-v=assets],main[data-v=sim]{column-count:2;column-gap:18px}
+  main[data-v=home]>*,main[data-v=pole]>*,main[data-v=assets]>*,main[data-v=sim]>*{break-inside:avoid}
+  main[data-v=home]>:not(.panel),main[data-v=pole]>:not(.panel),main[data-v=assets]>:not(.panel),main[data-v=sim]>:not(.panel){column-span:all}
+  main[data-v=home]>.hero{max-width:540px;margin:0 auto 10px}
+  main:not([data-v=home]):not([data-v=pole]):not([data-v=assets]):not([data-v=sim]){max-width:820px;margin:0 auto}
+}
 
 </style>
 </head>
@@ -241,7 +255,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
 <script>'use strict';
 (() => {
   // ================= Constantes =================
-  const APP_VERSION = '2.2';
+  const APP_VERSION = '2.3';
   const DB_NAME = 'carnet';
   const STORE = 'kv';
   const DEMO = false; /*__DEMO_FLAG__*/
@@ -402,7 +416,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
   }
 
   // ================= État =================
-  const S = { key: null, data: null, sec: null, view: 'home', param: null, stack: [], period: 'month', month: curMonth(), f: { pole: '', q: '' }, attTab: 'in', hide: false, lastActivity: Date.now(), hiddenAt: 0, bgTimer: null, ignorePop: false, qa: null, csv: null, pendingImport: null, landed: false, notesTab: 'notes', nb: '', nq: '', simFactor: 1, onSheetClose: null, quick: null, pinPress: null, updateReady: false };
+  const S = { key: null, data: null, sec: null, view: 'home', param: null, stack: [], period: 'month', month: curMonth(), f: { pole: '', q: '' }, attTab: 'in', hide: false, lastActivity: Date.now(), hiddenAt: 0, bgTimer: null, ignorePop: false, qa: null, csv: null, pendingImport: null, landed: false, notesTab: 'notes', nb: '', nq: '', simFactor: 1, onSheetClose: null, quick: null, pinPress: null, updateReady: false, ro: null };
 
   function emptyData() {
     return {
@@ -462,7 +476,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
   }
   let chain = Promise.resolve();
   function persist() {
-    if (!S.key) return chain;
+    if (!S.key || S.ro) return chain; // consultation : rien n'est écrit sur l'appareil
     const key = S.key, data = S.data;
     chain = chain.then(async () => {
       const v = await kvGet('vault'); if (!v) return;
@@ -471,13 +485,14 @@ body.hide-amt .note-prev{filter:blur(6px)}
     }).catch(err => { console.error(err); toast("Erreur d'enregistrement"); });
     return chain;
   }
-  async function saveSec() { await kvPut({ sec: S.sec }); }
+  async function saveSec() { if (S.ro) return; await kvPut({ sec: S.sec }); }
   function lock() {
     if (!S.key) return;
     flushPersist(); S.onSheetClose = null;
     S.key = null; S.data = null; S.qa = null; S.csv = null; S.pendingImport = null; S.hide = false; S.stack = [];
     const sh = $('#sheet'); sh.classList.remove('open'); sh.innerHTML = '';
     const tt = $('#toast'); if (tt) tt.classList.remove('show');
+    if (S.ro) { S.ro = null; S.sec = null; endQuick(); renderSetup('Consultation fermée : rien n\'a été enregistré sur cet appareil.', 'info'); return; }
     if (quickOpen()) { renderPin(); return; }
     endQuick();
     if (S.updateReady) { location.reload(); return; }
@@ -701,12 +716,12 @@ body.hide-amt .note-prev{filter:blur(6px)}
   }
 
   // ================= Création, verrouillage =================
-  function renderSetup(notice) {
+  function renderSetup(notice, kind) {
     document.body.className = '';
     $('#root').innerHTML = `<div class="lock">${MARK}
       <h1 class="ctr">Créer ton carnet</h1>
       <p class="mut ctr small">Tes données restent sur cet appareil, chiffrées avec ta phrase secrète. Sans elle, personne ne peut les lire, pas même toi : il n'existe aucune récupération.</p>
-      ${notice ? `<div class="banner warn">${esc(notice)}</div>` : ''}
+      ${notice ? `<div class="banner ${kind === 'info' ? 'info' : 'warn'}">${esc(notice)}</div>` : ''}
       <form id="setup" autocomplete="off" novalidate>
         <label class="f"><span>Phrase secrète (8 caractères minimum)</span><input class="in" id="s1" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label class="f"><span>Confirmation</span><input class="in" id="s2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -714,7 +729,9 @@ body.hide-amt .note-prev{filter:blur(6px)}
         <button class="btn primary block" type="submit" id="s-ok">Créer le carnet</button>
       </form>
       <button class="btn block" style="margin-top:10px" id="s-restore">Restaurer une sauvegarde</button>
+      <button class="btn block" style="margin-top:10px" id="s-view">Consulter une copie (lecture seule)</button>
       <input type="file" id="s-file" accept=".carnet,application/octet-stream,application/json" hidden>
+      <input type="file" id="s-vfile" accept=".carnet,application/octet-stream,application/json" hidden>
       <p class="ctr small mut" id="msg" style="margin-top:14px"></p>
     </div>`;
     const msg = $('#msg');
@@ -728,6 +745,13 @@ body.hide-amt .note-prev{filter:blur(6px)}
       startApp();
     });
     $('#s-restore').addEventListener('click', () => $('#s-file').click());
+    $('#s-view').addEventListener('click', () => $('#s-vfile').click());
+    $('#s-vfile').addEventListener('change', async e => {
+      const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+      let bk; try { bk = JSON.parse(await file.text()); } catch (er) { bk = null; }
+      if (!bk || bk.app !== 'carnet' || !bk.ct) { msg.textContent = "Ce fichier n'est pas une copie Carnet."; return; }
+      askBackupPass(bk, async (data, key) => { closeSheet(); startView(data, key, bk); });
+    });
     $('#s-file').addEventListener('change', async e => {
       const file = e.target.files[0]; e.target.value = ''; if (!file) return;
       let bk; try { bk = JSON.parse(await file.text()); } catch (er) { bk = null; }
@@ -805,21 +829,29 @@ body.hide-amt .note-prev{filter:blur(6px)}
   }
   function askBackupPass(bk, onOk) {
     return formSheet({
-      title: 'Phrase de la sauvegarde', saveLabel: 'Déchiffrer', keepOpen: true, focus: 'p',
-      intro: `<div class="note">Sauvegarde du ${esc(bk.at ? new Date(bk.at).toLocaleString('fr-FR') : '?')}. Saisis la phrase secrète utilisée au moment de la sauvegarde.</div>`,
-      fields: [{ id: 'p', type: 'password', label: 'Phrase secrète' }],
+      title: bk.kind === 'consultation' ? 'Mot de passe de la copie' : 'Phrase de la sauvegarde', saveLabel: 'Déchiffrer', keepOpen: true, focus: 'p',
+      intro: bk.kind === 'consultation' ? `<div class="note">Copie de consultation du ${esc(bk.at ? new Date(bk.at).toLocaleString('fr-FR') : '?')}. Saisis le mot de passe choisi à l'export.</div>` : `<div class="note">Sauvegarde du ${esc(bk.at ? new Date(bk.at).toLocaleString('fr-FR') : '?')}. Saisis la phrase secrète utilisée au moment de la sauvegarde.</div>`,
+      fields: [{ id: 'p', type: 'password', label: bk.kind === 'consultation' ? 'Mot de passe' : 'Phrase secrète' }],
       onSave: async v => {
         try { const key = await deriveKey(v.p, fromB64(bk.salt), bk.iter); const data = await unseal(key, bk.iv, bk.ct); await onOk(data, key); return null; }
-        catch (er) { return 'Phrase incorrecte pour cette sauvegarde.'; }
+        catch (er) { return bk.kind === 'consultation' ? 'Mot de passe incorrect pour cette copie.' : 'Phrase incorrecte pour cette sauvegarde.'; }
       }
     });
   }
 
   // ================= Coquille de l'app =================
   function startApp() {
+    const tt = $('#toast'); if (tt) tt.classList.remove('show');
     S.view = 'home'; S.param = null; S.stack = []; S.period = 'month'; S.month = curMonth(); S.f = { pole: '', q: '' }; S.hide = false; S.lastActivity = Date.now(); S.landed = false;
     if (genRecurring()) persist();
     renderApp();
+  }
+  function startView(data, key, bk) {
+    endQuick();
+    S.ro = { at: bk.at || null };
+    S.key = key; S.data = normalize(data); S.data.settings.quick = null;
+    S.sec = { fails: 0, maxFails: 5, duress: null };
+    startApp();
   }
   function resumeApp() {
     S.pinPress = null; S.stack = []; S.hide = false; S.lastActivity = Date.now(); S.landed = false;
@@ -828,7 +860,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     renderApp();
   }
   function renderApp() {
-    $('#root').innerHTML = `<header class="top"><button class="ib" id="back" data-act="back" aria-label="Retour" hidden>${icon('back')}</button><div class="brand">${MARK}<span id="title">Carnet</span></div><span class="sp"></span><button class="ib" id="eye" data-act="eye" aria-label="Masquer les montants"></button><button class="ib" data-act="go" data-v="menu" aria-label="Outils et réglages">${icon('gear')}</button><button class="ib" data-act="lock" aria-label="Verrouiller">${icon('lock')}</button></header>${DEMO ? '<div class="demo">Démo : données d\'exemple, rien n\'est enregistré</div>' : ''}<main id="main"></main><nav class="tabs"><div class="bar"><button data-act="tab" data-v="home">${icon('home')}<span>Cockpit</span></button><button data-act="tab" data-v="ops">${icon('flux')}<span>Flux</span></button><button class="add" data-act="add" aria-label="Ajouter"><span>${icon('plus')}</span></button><button data-act="tab" data-v="notes">${icon('note')}<span>Notes</span></button><button data-act="tab" data-v="assets">${icon('pie')}<span>Patrimoine</span></button></div></nav>`;
+    $('#root').innerHTML = `<header class="top"><button class="ib" id="back" data-act="back" aria-label="Retour" hidden>${icon('back')}</button><div class="brand">${MARK}<span id="title">Carnet</span></div><span class="sp"></span>${S.ro ? '<span class="rotag">Lecture seule</span>' : ''}<button class="ib" id="eye" data-act="eye" aria-label="Masquer les montants"></button><button class="ib" data-act="go" data-v="menu" aria-label="Outils et réglages">${icon('gear')}</button><button class="ib" data-act="lock" aria-label="Verrouiller">${icon('lock')}</button></header>${DEMO ? '<div class="demo">Démo : données d\'exemple, rien n\'est enregistré</div>' : ''}${S.ro ? `<div class="demo">Copie${S.ro.at ? ' du ' + esc(new Date(S.ro.at).toLocaleDateString('fr-FR')) : ''}. Rien n'est enregistré sur cet appareil : le cadenas ferme la consultation.</div>` : ''}<main id="main"></main><nav class="tabs"><div class="bar"><button data-act="tab" data-v="home">${icon('home')}<span>Cockpit</span></button><button data-act="tab" data-v="ops">${icon('flux')}<span>Flux</span></button>${S.ro ? '' : `<button class="add" data-act="add" aria-label="Ajouter"><span>${icon('plus')}</span></button>`}<button data-act="tab" data-v="notes">${icon('note')}<span>Notes</span></button><button data-act="tab" data-v="assets">${icon('pie')}<span>Patrimoine</span></button></div></nav>`;
     render();
   }
   function render() {
@@ -842,12 +874,14 @@ body.hide-amt .note-prev{filter:blur(6px)}
     $('.brand .mark').style.display = S.stack.length ? 'none' : '';
     $('#eye').innerHTML = icon(S.hide ? 'eyeoff' : 'eye');
     document.body.classList.toggle('hide-amt', S.hide);
+    document.body.classList.toggle('ro', !!S.ro);
     const tabOf = v => (v === 'att' ? 'ops' : v);
     const tab = TABS.includes(S.view) ? tabOf(S.view) : (S.stack[0] && TABS.includes(S.stack[0].view) ? tabOf(S.stack[0].view) : '');
     $$('nav.tabs [data-act=tab]').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
+    main.dataset.v = S.view;
     main.innerHTML = VIEWS[S.view]();
   }
-  function go(view, param) { S.stack.push({ view: S.view, param: S.param }); S.view = view; S.param = param || null; hpush({ nav: 1 }); render(); window.scrollTo(0, 0); }
+  function go(view, param) { if (S.ro && (view === 'settings' || view === 'import')) { toast('Indisponible en consultation'); return; } S.stack.push({ view: S.view, param: S.param }); S.view = view; S.param = param || null; hpush({ nav: 1 }); render(); window.scrollTo(0, 0); }
   function goTab(view) { S.stack = []; S.view = view; S.param = null; render(); window.scrollTo(0, 0); }
   function goBack(fromPop) {
     const prev = S.stack.pop();
@@ -936,7 +970,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     const pend = d.ops.filter(o => o.pending).length;
     if (pend) h += banner('info', `${pend} opération${pend > 1 ? 's' : ''} à valider`, 'tab', 'ops', 'Voir');
     const lb = d.settings.lastBackupAt;
-    if (d.poles.length && (!lb || Date.now() - lb > 14 * 864e5)) h += banner('warn', lb ? `Dernière sauvegarde il y a ${Math.floor((Date.now() - lb) / 864e5)} jours` : 'Pas encore de sauvegarde chiffrée', 'backup', '', 'Sauvegarder');
+    if (!S.ro && d.poles.length && (!lb || Date.now() - lb > 14 * 864e5)) h += banner('warn', lb ? `Dernière sauvegarde il y a ${Math.floor((Date.now() - lb) / 864e5)} jours` : 'Pas encore de sauvegarde chiffrée', 'backup', '', 'Sauvegarder');
     const st = stats(null);
     if (d.poles.length) h += `<div class="hero">${orbit()}</div>`;
     h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi tap" data-act="tab" data-v="att"><span>Attendus nets</span><b class="amt attc">${eur0(st.recv + st.pay, true)}</b></div></div>`;
@@ -1733,6 +1767,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     <section class="panel"><div class="ph"><h2>Sauvegarde</h2></div>
       <p class="small mut" style="margin:0 0 12px">${lb ? `Dernière sauvegarde : ${esc(new Date(lb).toLocaleString('fr-FR'))}.` : 'Aucune sauvegarde pour l\'instant.'} Le fichier .carnet est chiffré avec ta phrase actuelle : garde-le hors du téléphone.</p>
       <button class="btn primary block" data-act="backup">Exporter une sauvegarde chiffrée</button>
+      <button class="btn block" style="margin-top:8px" data-act="export-view">Copie pour consulter sur un autre écran</button>
       <button class="btn block" style="margin-top:8px" data-act="export-csv">Exporter les opérations (CSV non chiffré)</button>
     </section>
     <section class="panel"><div class="ph"><h2>Zone sensible</h2></div><button class="btn danger block" data-act="wipe-now">Tout effacer maintenant</button></section>
@@ -1746,6 +1781,25 @@ body.hide-amt .note-prev{filter:blur(6px)}
     const { iv, ct } = await seal(S.key, S.data);
     download(`carnet-${todayISO()}.carnet`, JSON.stringify({ app: 'carnet', v: 2, salt: v.salt, iter: v.iter, iv, ct, at: new Date().toISOString() }), 'application/octet-stream');
     render(); toast('Sauvegarde chiffrée téléchargée');
+  }
+  function exportView() {
+    formSheet({
+      title: 'Copie de consultation', saveLabel: 'Exporter', focus: 'p1',
+      intro: '<div class="note">Une copie chiffrée de ton carnet, à ouvrir sur ta tablette ou un ordinateur : ouvre Carnet à la même adresse, puis « Consulter une copie ». Lecture seule, rien n\'est enregistré sur l\'appareil qui l\'ouvre. Choisis un mot de passe différent de ta phrase secrète. Le code panique n\'efface pas cette copie : supprime-la quand elle ne sert plus.</div>',
+      fields: [{ id: 'p1', type: 'password', label: 'Mot de passe de la copie (8 caractères minimum)' }, { id: 'p2', type: 'password', label: 'Confirmation' }],
+      onSave: async v => {
+        if (v.p1.length < 8) return 'Au moins 8 caractères';
+        if (v.p1 !== v.p2) return 'Les deux saisies ne correspondent pas';
+        if (DEMO) { toast('Dans la vraie app, ça télécharge la copie chiffrée'); return null; }
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const key = await deriveKey(v.p1, salt, ITER);
+        const data = JSON.parse(JSON.stringify(S.data)); data.settings.quick = null;
+        const { iv, ct } = await seal(key, data);
+        download(`carnet-consultation-${todayISO()}.carnet`, JSON.stringify({ app: 'carnet', v: 2, kind: 'consultation', salt: toB64(salt), iter: ITER, iv, ct, at: new Date().toISOString() }), 'application/octet-stream');
+        toast('Copie de consultation téléchargée');
+        return null;
+      }
+    });
   }
   function exportCsv() {
     if (DEMO) { toast('Dans la vraie app, ça télécharge un CSV'); return; }
@@ -2158,6 +2212,7 @@ body.hide-amt .note-prev{filter:blur(6px)}
     'csv-go': () => csvGo(),
     'json-go': () => { if (!S.pendingImport) return; S.data = normalize(S.pendingImport); S.pendingImport = null; genRecurring(); persist(); closeSheet(); goTab('home'); toast('Mise à jour terminée'); },
     'export-csv': () => exportCsv(),
+    'export-view': () => exportView(),
     'set-pass': () => changePass(),
     'set-duress': () => setDuress(),
     'set-quick': () => setQuick(),
