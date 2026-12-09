@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oIo/Fe2QHplUeJar7E6jtlVCg/9KjI8fApBrZKTlRbo='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j5wlqhPlNwO7WQmey77hLXmWtwm6YZkfS7SOsVNJqkQ='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e1013">
@@ -280,6 +280,25 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
 @media (prefers-reduced-motion:no-preference){.orbit .sat.due,.orbit .halo{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.orbit.zoom{animation:none}}
+
+/* ---------- aujourd'hui, recherche, saisie éclair ---------- */
+.bseg.today{color:#bff3ff;border-color:rgba(94,225,255,.45);background:rgba(94,225,255,.08)}
+.todayhead{margin:2px 2px 12px}
+.todayhead h1{margin:0;font-size:24px;font-weight:650;letter-spacing:-.01em}
+.todayhead small{color:var(--ink2);font-size:13.5px}
+.panel.ag.late{border-color:rgba(255,107,139,.35)}
+.panel.ag.now{border-color:rgba(94,225,255,.35)}
+.agi{gap:9px}
+.agd{flex:0 0 52px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.agd.late{color:var(--out)}
+.agk{flex:0 0 26px;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:rgba(150,170,255,.08)}
+.agk svg{width:15px;height:15px}
+.agk.att{color:var(--att)}
+.agk.act{color:var(--a1)}
+.agk.note{color:#cbbfff}
+.qa-prev{background:rgba(150,170,255,.06);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 4px;font-size:13.5px;line-height:1.55}
+.qa-prev>div{margin-top:4px}
+.qa-prev .tag{margin:0 4px 0 0}
 /* ---------- grand écran (tablette, ordinateur) ---------- */
 @media (min-width:900px){
   #root{max-width:1180px}
@@ -301,7 +320,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
 <script>'use strict';
 (() => {
   // ================= Constantes =================
-  const APP_VERSION = '2.5';
+  const APP_VERSION = '2.6';
   const DB_NAME = 'carnet';
   const STORE = 'kv';
   const DEMO = false; /*__DEMO_FLAG__*/
@@ -324,7 +343,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   const STATUS_LABEL = { active: 'Actif', projet: 'En projet', archive: 'Archivé' };
   const STOP = new Set(['les', 'des', 'pour', 'avec', 'sur', 'une', 'aux', 'par', 'dans', 'frais', 'paiement', 'virement', 'prelevement', 'prlv', 'vir', 'carte', 'achat', 'facture', 'sepa', 'recu', 'emis', 'du', 'de', 'la', 'le', 'et', 'en']);
   const TABS = ['home', 'ops', 'att', 'notes', 'assets'];
-  const TITLES = { dossier: '', home: 'Carnet', ops: 'Flux', att: 'Flux', notes: 'Notes', sim: 'Simulation', assets: 'Patrimoine', menu: 'Outils et réglages', pole: 'Pôle', poles: 'Pôles', recurring: 'Récurrents', import: 'Importer', rules: 'Règles de classement', cats: 'Catégories', settings: 'Sécurité et sauvegarde' };
+  const TITLES = { today: "Aujourd'hui", search: 'Recherche', dossier: '', home: 'Carnet', ops: 'Flux', att: 'Flux', notes: 'Notes', sim: 'Simulation', assets: 'Patrimoine', menu: 'Outils et réglages', pole: 'Pôle', poles: 'Pôles', recurring: 'Récurrents', import: 'Importer', rules: 'Règles de classement', cats: 'Catégories', settings: 'Sécurité et sauvegarde' };
 
   // ================= Utilitaires =================
   const $ = (s, r = document) => r.querySelector(s);
@@ -379,6 +398,9 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   function hpush(st) { try { history.pushState(st, ''); } catch (e) { } }
 
   const P = {
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    flag: '<path d="M5 21V4h11l-1.6 4L16 12H5"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.4"/>',
     bksp: '<path d="M21 5H8.5L3 12l5.5 7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>',
     home: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.5" ry="5.5"/><circle cx="20" cy="9.6" r="1.3" fill="currentColor" stroke="none"/>',
@@ -463,7 +485,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   }
 
   // ================= État =================
-  const S = { key: null, data: null, sec: null, view: 'home', param: null, stack: [], period: 'month', month: curMonth(), f: { pole: '', q: '' }, attTab: 'in', hide: false, lastActivity: Date.now(), hiddenAt: 0, bgTimer: null, ignorePop: false, qa: null, csv: null, pendingImport: null, landed: false, notesTab: 'notes', nb: '', nq: '', simFactor: 1, onSheetClose: null, quick: null, pinPress: null, updateReady: false, ro: null, zoom: null };
+  const S = { key: null, data: null, sec: null, view: 'home', param: null, stack: [], period: 'month', month: curMonth(), f: { pole: '', q: '' }, attTab: 'in', hide: false, lastActivity: Date.now(), hiddenAt: 0, bgTimer: null, ignorePop: false, qa: null, csv: null, pendingImport: null, landed: false, notesTab: 'notes', nb: '', nq: '', simFactor: 1, onSheetClose: null, quick: null, pinPress: null, updateReady: false, ro: null, zoom: null, sq: '' };
 
   function emptyData() {
     return {
@@ -910,7 +932,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     renderApp();
   }
   function renderApp() {
-    $('#root').innerHTML = `<header class="top"><button class="ib" id="back" data-act="back" aria-label="Retour" hidden>${icon('back')}</button><div class="brand">${MARK}<span id="title">Carnet</span></div><span class="sp"></span>${S.ro ? '<span class="rotag">Lecture seule</span>' : ''}<button class="ib" id="eye" data-act="eye" aria-label="Masquer les montants"></button><button class="ib" data-act="go" data-v="menu" aria-label="Outils et réglages">${icon('gear')}</button><button class="ib" data-act="lock" aria-label="Verrouiller">${icon('lock')}</button></header>${DEMO ? '<div class="demo">Démo : données d\'exemple, rien n\'est enregistré</div>' : ''}${S.ro ? `<div class="demo">Copie${S.ro.at ? ' du ' + esc(new Date(S.ro.at).toLocaleDateString('fr-FR')) : ''}. Rien n'est enregistré sur cet appareil : le cadenas ferme la consultation.</div>` : ''}<main id="main"></main><nav class="tabs"><div class="bar"><button data-act="tab" data-v="home">${icon('home')}<span>Cockpit</span></button><button data-act="tab" data-v="ops">${icon('flux')}<span>Flux</span></button>${S.ro ? '' : `<button class="add" data-act="add" aria-label="Ajouter"><span>${icon('plus')}</span></button>`}<button data-act="tab" data-v="notes">${icon('note')}<span>Notes</span></button><button data-act="tab" data-v="assets">${icon('pie')}<span>Patrimoine</span></button></div></nav>`;
+    $('#root').innerHTML = `<header class="top"><button class="ib" id="back" data-act="back" aria-label="Retour" hidden>${icon('back')}</button><div class="brand">${MARK}<span id="title">Carnet</span></div><span class="sp"></span>${S.ro ? '<span class="rotag">Lecture seule</span>' : ''}<button class="ib" data-act="search" aria-label="Rechercher">${icon('search')}</button><button class="ib" id="eye" data-act="eye" aria-label="Masquer les montants"></button><button class="ib" data-act="go" data-v="menu" aria-label="Outils et réglages">${icon('gear')}</button><button class="ib" data-act="lock" aria-label="Verrouiller">${icon('lock')}</button></header>${DEMO ? '<div class="demo">Démo : données d\'exemple, rien n\'est enregistré</div>' : ''}${S.ro ? `<div class="demo">Copie${S.ro.at ? ' du ' + esc(new Date(S.ro.at).toLocaleDateString('fr-FR')) : ''}. Rien n'est enregistré sur cet appareil : le cadenas ferme la consultation.</div>` : ''}<main id="main"></main><nav class="tabs"><div class="bar"><button data-act="tab" data-v="home">${icon('home')}<span>Cockpit</span></button><button data-act="tab" data-v="ops">${icon('flux')}<span>Flux</span></button>${S.ro ? '' : `<button class="add" data-act="add" aria-label="Ajouter"><span>${icon('plus')}</span></button>`}<button data-act="tab" data-v="notes">${icon('note')}<span>Notes</span></button><button data-act="tab" data-v="assets">${icon('pie')}<span>Patrimoine</span></button></div></nav>`;
     render();
   }
   function render() {
@@ -1353,14 +1375,27 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   function parseQuick(text) {
     let t = ' ' + text + ' ';
     const r = {}; const today = new Date();
+    const plus = n => isoOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
+    if (/\saujourd'hui\s/i.test(t)) { r.date = plus(0); t = t.replace(/\saujourd'hui\s/i, ' '); }
+    else if (/\saprès-demain\s/i.test(t)) { r.date = plus(2); t = t.replace(/\saprès-demain\s/i, ' '); }
+    else if (/\sdemain\s/i.test(t)) { r.date = plus(1); t = t.replace(/\sdemain\s/i, ' '); }
+    const dn = t.match(/\sdans\s(\d{1,2})\s(jours?|semaines?)\s/i);
+    if (!r.date && dn) { r.date = plus(Number(dn[1]) * (/^s/i.test(dn[2]) ? 7 : 1)); t = t.replace(dn[0], ' '); }
+    const wd = t.match(/\s(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(\sprochain)?\s/i);
+    if (!r.date && wd) { const k = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'].indexOf(wd[1].toLowerCase()); let dd = (k - today.getDay() + 7) % 7; if (dd === 0) dd = 7; r.date = plus(dd); t = t.replace(wd[0], ' '); }
     if (/\savant-hier\s/i.test(t)) { r.date = isoOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2)); t = t.replace(/\savant-hier\s/i, ' '); }
     else if (/\shier\s/i.test(t)) { r.date = isoOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)); t = t.replace(/\shier\s/i, ' '); }
     const dm = t.match(/\s(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s)/);
-    if (dm) { const dd = Number(dm[1]), mm = Number(dm[2]); let yy = dm[3] ? Number(dm[3]) : today.getFullYear(); if (yy < 100) yy += 2000; if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) { r.date = `${yy}-${pad(mm)}-${pad(dd)}`; t = t.replace(dm[0], ' '); } }
-    t = t.replace(/[#@]([\p{L}\d_-]+)/gu, (m, w) => { const p = findPole(w); if (p) { r.poleId = p.id; return ' '; } return m; });
+    if (dm) { const dd = Number(dm[1]), mm = Number(dm[2]); let yy = dm[3] ? Number(dm[3]) : today.getFullYear(); if (yy < 100) yy += 2000; if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) { if (!dm[3] && `${yy}-${pad(mm)}-${pad(dd)}` < plus(-60)) yy++; r.date = `${yy}-${pad(mm)}-${pad(dd)}`; t = t.replace(dm[0], ' '); } }
+    t = t.replace(/[#@]([\p{L}\d_-]+)/gu, (m, w) => { const p = findPole(w); if (p) { r.poleId = p.id; return ' '; } const x = findDossierRef(w); if (x) { r.dossierId = x.id; r.poleId = x.poleId; return ' '; } return m; });
     const am = t.match(/(^|\s)([+\-−])?\s?(\d{1,3}(?:[  .]\d{3})+|\d+)(?:[.,](\d{1,2}))?\s?(?:€|eur|euros?)?(?=\s)/i);
     if (am) { const ip = am[3].replace(/[  .]/g, ''); const dec = am[4] ? am[4].padEnd(2, '0') : '00'; r.amount = parseInt(ip, 10) * 100 + parseInt(dec, 10); if (am[2]) r.sign = am[2] === '+' ? 1 : -1; t = t.replace(am[0], ' '); }
     r.label = t.replace(/\s+/g, ' ').trim();
+    if (!r.poleId) { const ws = norm(r.label).split(/[^a-z0-9]+/).filter(w => w.length >= 2); const pp = livePoles().find(x => ws.includes(norm(x.name)) || (x.code && ws.includes(norm(x.code)))); if (pp) r.poleId = pp.id; }
+    if (!r.dossierId) { const x = dossierMentioned(r.label); if (x) r.dossierHint = x.id; }
+    const ak = r.label.match(ACT_RE);
+    if (ak) { r.action = ak[2].trim(); r.journal = r.label.slice(0, ak.index + ak[1].length).replace(/[\s,;:.-]+$/, '').trim(); }
+    else r.journal = r.label;
     const rule = matchRule(r.label);
     if (rule) { r.rule = rule; if (rule.poleId && !r.poleId && pole(rule.poleId)) r.poleId = rule.poleId; if (rule.categoryId && cat(rule.categoryId)) r.categoryId = rule.categoryId; }
     if (!r.categoryId) {
@@ -1376,15 +1411,16 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     const lp = S.data.settings.lastPoleId;
     const pid = preset.poleId && pole(preset.poleId) ? preset.poleId : (lp && pole(lp) && pole(lp).status !== 'archive' ? lp : livePoles()[0].id);
     const pk = preset.categoryId && cat(preset.categoryId) ? cat(preset.categoryId).kind : null;
-    S.qa = { mode: preset.mode || 'op', sign: pk === 'in' ? 1 : -1, signManual: !!pk, amount: 0, label: '', poleId: pid, poleManual: !!preset.poleId, categoryId: preset.categoryId || null, catManual: !!preset.categoryId, date: todayISO(), dateManual: false, rule: null, learn: true };
+    S.qa = { modeManual: !!preset.mode, mode: preset.mode || 'op', sign: pk === 'in' ? 1 : -1, signManual: !!pk, amount: 0, label: '', poleId: pid, poleManual: !!preset.poleId, categoryId: preset.categoryId || null, catManual: !!preset.categoryId, date: todayISO(), dateManual: false, rule: null, learn: true };
     S.qa.dossierId = preset.dossierId && dossier(preset.dossierId) ? preset.dossierId : null;
     openSheet(`<h2>Ajouter</h2>
-      <div class="seg wide" id="qa-mode"><button type="button" data-act="qa-mode" data-v="op">Réalisé</button><button type="button" data-act="qa-mode" data-v="att">Attendu</button><button type="button" data-act="qa-mode" data-v="note">Note</button></div>
+      <div class="seg wide" id="qa-mode"><button type="button" data-act="qa-mode" data-v="op">Réalisé</button><button type="button" data-act="qa-mode" data-v="att">Attendu</button><button type="button" data-act="qa-mode" data-v="dos">Dossier</button><button type="button" data-act="qa-mode" data-v="note">Note</button></div>
       <div class="seg wide" id="qa-sign"><button type="button" data-act="qa-sign" data-v="-1"></button><button type="button" data-act="qa-sign" data-v="1"></button></div>
-      <input class="in qa-in" id="qa-text" placeholder="ex : 850 commission brookeo" autocomplete="off" autocapitalize="off" enterkeyhint="done">
-      <div class="qa-amt amt" id="qa-amt"></div><div class="qa-lbl mut" id="qa-lbl"></div>
+      <input class="in qa-in" id="qa-text" placeholder="850 commission brookeo, ou : appel dentiste, relancer vendredi" autocomplete="off" autocapitalize="off" enterkeyhint="done">
+      <div class="qa-amt amt" id="qa-amt"></div><div class="qa-lbl mut" id="qa-lbl"></div><div class="qa-prev" id="qa-prev"></div>
       <div class="lbl">Pôle</div><div class="chips" id="qa-pole"></div>
-      <div class="lbl">Catégorie</div><div class="chips" id="qa-cat"></div>
+      <div id="qa-dosw"><div class="lbl">Dossier</div><div class="chips" id="qa-dos"></div></div>
+      <div id="qa-catw"><div class="lbl">Catégorie</div><div class="chips" id="qa-cat"></div></div>
       <div class="lbl" id="qa-dlbl">Date</div><input class="in" type="date" id="qa-date" style="margin-bottom:12px">
       <label class="f chk" id="qa-learn-wrap"><input type="checkbox" id="qa-learn" checked><span id="qa-learn-lbl"></span></label>
       <button class="btn primary block" data-act="qa-save" id="qa-save">Ajouter</button>`, 'qa');
@@ -1399,18 +1435,42 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   function qaParse() {
     const q = S.qa; if (!q) return;
     const p = parseQuick($('#qa-text').value);
-    q.amount = p.amount || 0; q.label = p.label; q.rule = p.rule || null;
+    q.amount = p.amount || 0; q.label = p.label; q.rule = p.rule || null; q.parsed = p;
+    if (p.dossierId && !q.dosManual) { q.dossierId = p.dossierId; if (!q.poleManual) q.poleId = p.poleId; }
+    if (!q.modeManual) {
+      const todayS = todayISO();
+      if (q.amount) q.mode = p.date && p.date > todayS ? 'att' : 'op';
+      else if (p.dossierId || p.dossierHint || p.action || (q.dossierId && q.label)) q.mode = 'dos';
+      if (q.mode === 'dos' && !q.dossierId && p.dossierHint && !q.dosManual) { q.dossierId = p.dossierHint; const hx = dossier(p.dossierHint); if (hx && !q.poleManual) q.poleId = hx.poleId; }
+    }
     if (p.sign && !q.signManual) q.sign = p.sign;
     if (p.poleId && !q.poleManual) q.poleId = p.poleId;
     if (!q.catManual) q.categoryId = p.categoryId || null;
     if (!q.signManual && !p.sign && q.categoryId) { const k = cat(q.categoryId).kind; if (k === 'in') q.sign = 1; else if (k === 'out') q.sign = -1; }
-    if (p.date && !q.dateManual) q.date = p.date;
+    if (!q.dateManual) q.date = p.date || (q.mode === 'op' ? todayISO() : '');
     qaRender();
   }
   function qaRender() {
     const q = S.qa; if (!q) return;
-    const att = q.mode === 'att';
+    const att = q.mode === 'att', dos = q.mode === 'dos';
     $$('#qa-mode button').forEach(b => b.classList.toggle('on', b.dataset.v === q.mode));
+    $('#qa-sign').hidden = dos; $('#qa-amt').hidden = dos; $('#qa-catw').hidden = dos; $('#qa-lbl').hidden = dos;
+    const pdos = liveDossiers(q.poleId);
+    if (q.dossierId && (!dossier(q.dossierId) || dossier(q.dossierId).poleId !== q.poleId)) q.dossierId = null;
+    $('#qa-dosw').hidden = !dos && !pdos.length;
+    $('#qa-dos').innerHTML = pdos.length ? (dos ? '' : `<button type="button" class="chip ${!q.dossierId ? 'on' : ''}" data-act="qa-dos" data-id="">Aucun</button>`) + pdos.map(x => `<button type="button" class="chip ${x.id === q.dossierId ? 'on' : ''}" data-act="qa-dos" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('') : `<span class="small mut">Aucun dossier dans ce pôle.</span> <button type="button" class="lnk" data-act="dos-add" data-id="${esc(q.poleId)}">Créer un dossier</button>`;
+    const P = q.parsed || {};
+    if (dos) {
+      const x = dossier(q.dossierId); const lines = []; const todayS = todayISO();
+      let jtxt = P.journal || '', atxt = P.action || '';
+      if (!atxt && q.date && q.date > todayS) { atxt = jtxt; jtxt = ''; }
+      const jdate = P.date && P.date <= todayS ? P.date : todayS;
+      if (jtxt) lines.push(`<div><span class="tag">Journal</span> ${esc(dateLabel(jdate, true))} : ${esc(jtxt)}</div>`);
+      if (atxt) lines.push(`<div><span class="tag warn">Prochaine action</span> ${q.date ? esc(dateLabel(q.date, true)) : 'sans date'} : ${esc(atxt)}</div>`);
+      q.dosPlan = { journal: jtxt, jdate, action: atxt };
+      $('#qa-prev').innerHTML = x ? (lines.length ? `<b>${esc(x.name)}</b>${lines.join('')}` : `<span class="mut">Écris ce qui s'est passé, puis « relancer … » pour la suite.</span>`) : '<span class="mut">Choisis un dossier, ou écris #nom dans ta phrase.</span>';
+      $('#qa-prev').hidden = false;
+    } else $('#qa-prev').hidden = true;
     const sb = $$('#qa-sign button'); sb[0].textContent = att ? 'À payer' : 'Charge'; sb[1].textContent = att ? 'À recevoir' : 'Entrée';
     sb.forEach(b => b.classList.toggle('on', Number(b.dataset.v) === q.sign));
     const a = $('#qa-amt'); a.textContent = eur(q.sign * q.amount, true); a.className = 'qa-amt amt ' + (q.amount ? (att ? 'attc' : cls(q.sign)) : 'mut');
@@ -1420,18 +1480,32 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     const usage = {}; for (const o of S.data.ops) if (o.poleId === q.poleId && o.categoryId) usage[o.categoryId] = (usage[o.categoryId] || 0) + 1;
     const cats = S.data.categories.filter(c => kinds.includes(c.kind) || c.id === q.categoryId).sort((x, y) => (y.id === q.categoryId) - (x.id === q.categoryId) || (usage[y.id] || 0) - (usage[x.id] || 0) || (x.kind === 'move') - (y.kind === 'move'));
     $('#qa-cat').innerHTML = cats.map(c => `<button type="button" class="chip ${c.id === q.categoryId ? 'on' : ''}" data-act="qa-cat" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('');
-    $('#qa-dlbl').textContent = att ? 'Échéance (optionnel)' : 'Date';
-    if (att && !q.dateManual) q.date = '';
-    if (!att && !q.date) q.date = todayISO();
+    $('#qa-dlbl').textContent = att ? 'Échéance (optionnel)' : dos ? 'Pour le (prochaine action)' : 'Date';
+    if (q.mode === 'op' && !q.date) q.date = todayISO();
     $('#qa-date').value = q.date || '';
-    const kw = keyword(q.label); const showLearn = !att && !q.rule && kw && q.categoryId;
+    const kw = keyword(q.label); const showLearn = !att && !dos && !q.rule && kw && q.categoryId;
     $('#qa-learn-wrap').hidden = !showLearn;
     if (showLearn) $('#qa-learn-lbl').textContent = `Retenir « ${kw} » → ${poleName(q.poleId)}, ${catName(q.categoryId)}`;
-    $('#qa-save').disabled = !q.amount && !(att && q.label);
-    $('#qa-save').textContent = att ? 'Ajouter l\'attendu' : 'Ajouter';
+    $('#qa-save').disabled = dos ? !(q.dossierId && q.dosPlan && (q.dosPlan.journal || q.dosPlan.action)) : (!q.amount && !(att && q.label));
+    $('#qa-save').textContent = att ? 'Ajouter l\'attendu' : dos ? 'Ranger dans le dossier' : 'Ajouter';
   }
   function qaSave() {
     const q = S.qa; if (!q) return;
+    if (q.mode === 'dos') {
+      const x = dossier(q.dossierId); const pl = q.dosPlan || {};
+      if (!x) { toast('Choisis un dossier'); return; }
+      if (!pl.journal && !pl.action) { toast('Écris quelque chose'); return; }
+      const done = [];
+      if (pl.journal) { x.journal.push({ id: uid(), date: pl.jdate || todayISO(), text: pl.journal, private: false, at: Date.now() }); done.push('journal'); }
+      if (pl.action) {
+        if (x.next && x.next.text && norm(x.next.text) !== norm(pl.action)) x.journal.push({ id: uid(), date: todayISO(), text: 'Action remplacée : ' + x.next.text, private: false, at: Date.now() });
+        x.next = { text: pl.action, date: q.date || '' }; done.push('prochaine action');
+      }
+      x.updated = Date.now(); S.data.settings.lastPoleId = x.poleId;
+      persist(); S.qa = null; closeSheet(); render();
+      toast(`${x.name} : ${done.join(' et ')}`);
+      return;
+    }
     if (q.mode === 'att') {
       if (!q.label && !q.amount) { toast('Indique au moins un libellé'); return; }
       const a = { id: uid(), poleId: q.poleId, categoryId: q.categoryId, dossierId: q.dossierId && dossier(q.dossierId) && dossier(q.dossierId).poleId === q.poleId ? q.dossierId : null, label: q.label || catName(q.categoryId), amount: q.sign * q.amount, date: q.date || '', status: 'open', src: 'manual', debtId: null, note: '' };
@@ -2027,7 +2101,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   function openNote(n, preset) {
     preset = preset || {};
     if (!n) {
-      n = { id: uid(), title: '', body: '', notebookId: preset.notebookId || S.nb || (S.data.notebooks[0] || {}).id || null, poleId: preset.poleId || null, dossierId: preset.dossierId || null, person: '', when: '', pinned: false, private: false, items: [], created: Date.now(), updated: Date.now() };
+      n = { id: uid(), title: preset.title || '', body: '', notebookId: preset.notebookId || S.nb || (S.data.notebooks[0] || {}).id || null, poleId: preset.poleId || null, dossierId: preset.dossierId || null, person: '', when: '', pinned: false, private: false, items: [], created: Date.now(), updated: Date.now() };
       S.data.notes.push(n);
     }
     const nbOpts = S.data.notebooks.map(x => ({ v: x.id, t: x.name }));
@@ -2441,7 +2515,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     if (pay) { const dd = Math.round((new Date(pay.date + 'T00:00') - new Date(today + 'T00:00')) / 864e5); parts.push(`<button class="bseg" data-act="att-edit" data-id="${esc(pay.id)}">${esc(shortLabel(pay.label))} ${dd <= 0 ? "aujourd'hui" : dd === 1 ? 'demain' : `dans ${dd} jours`}</button>`); }
     if (late) parts.push(`<button class="bseg late" data-act="tab" data-v="att">${late} en retard</button>`);
     if (nRep) parts.push(`<button class="bseg rep" data-act="brief-reps">${icon('info')}${nRep} repère${nRep > 1 ? 's' : ''}</button>`);
-    return parts.length ? `<div class="brief">${parts.join('')}</div>` : '';
+    return `<div class="brief"><button class="bseg today" data-act="go" data-v="today">${icon('cal')}Aujourd'hui</button>${parts.join('')}</div>`;
   }
   function repSheet() {
     let h = '<h2>Repères</h2><p class="small mut" style="margin:-6px 0 12px">Rappels juridiques et fiscaux liés à tes pôles. « Compris » les range.</p>';
@@ -2492,7 +2566,91 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     return data;
   }
 
-  const VIEWS = { dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
+  // ================= Aujourd'hui : ce qui tombe, ce qui est en retard =================
+  const dShort = iso => new Date(iso + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
+  const dWeek = iso => new Date(iso + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }).replace('.', '');
+  function agendaItems() {
+    const today = todayISO(); const items = [];
+    for (const a of S.data.attendus) if (a.status === 'open' && a.date) items.push({ k: 'att', date: a.date, a });
+    for (const x of S.data.dossiers) if (x.status !== 'termine' && x.next && x.next.text) items.push({ k: 'act', date: x.next.date || '', x });
+    for (const n of S.data.notes) {
+      if (noteEmpty(n) || !n.when) continue;
+      const left = (n.items || []).filter(i => !i.done).length;
+      if (n.when >= today || left) items.push({ k: 'note', date: n.when, n, left });
+    }
+    return items.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.k === 'act' ? -1 : 1));
+  }
+  function agendaRow(it) {
+    const today = todayISO(); const late = it.date && it.date < today;
+    const dlab = !it.date ? '—' : it.date === today ? "auj." : it.date <= addDaysISO(today, 6) && !late ? dWeek(it.date) : dShort(it.date);
+    if (it.k === 'att') {
+      const a = it.a; const x = dossier(a.dossierId);
+      return `<div class="li agi"><span class="agd${late ? ' late' : ''}">${esc(dlab)}</span><span class="agk att">${icon('att')}</span><div class="t tap" data-act="att-edit" data-id="${esc(a.id)}"><b class="two">${esc(a.label)}</b><small>${esc([poleName(a.poleId), x ? x.name : ''].filter(Boolean).join(' · '))}</small></div><div class="r"><div class="amt ${a.amount ? (a.amount > 0 ? 'pos' : 'neg') : 'mut'}">${a.amount ? eur0(a.amount, true) : '?'}</div></div><button class="ib ok" data-act="att-done" data-id="${esc(a.id)}" aria-label="${a.amount >= 0 ? 'Marquer comme reçu' : 'Marquer comme payé'}">${icon('check')}</button></div>`;
+    }
+    if (it.k === 'act') {
+      const x = it.x;
+      return `<div class="li agi"><span class="agd${late ? ' late' : ''}">${esc(dlab)}</span><span class="agk act">${icon('flag')}</span><div class="t tap" data-act="dos-open" data-id="${esc(x.id)}"><b class="two">${esc(x.next.text)}</b><small>${esc([x.name, poleName(x.poleId)].join(' · '))}</small></div><button class="ib ok" data-act="dos-next-done" data-id="${esc(x.id)}" aria-label="Fait">${icon('check')}</button></div>`;
+    }
+    const n = it.n;
+    return `<div class="li agi tap" data-act="note-open" data-id="${esc(n.id)}"><span class="agd${late ? ' late' : ''}">${esc(dlab)}</span><span class="agk note">${icon('note')}</span><div class="t"><b class="two">${esc(n.title || 'Appel ou rendez-vous')}</b><small>${esc([n.person ? 'avec ' + n.person : 'Appel ou rendez-vous', it.left ? `${it.left} sujet${it.left > 1 ? 's' : ''} à aborder` : ''].filter(Boolean).join(' · '))}</small></div></div>`;
+  }
+  function vToday() {
+    const today = todayISO(), d7 = addDaysISO(today, 7), d31 = addDaysISO(today, 31);
+    const all = agendaItems();
+    const in7 = S.data.attendus.filter(a => a.status === 'open' && a.date && a.date >= today && a.date <= d7);
+    const nLate = all.filter(i => i.date && i.date < today).length, nToday = all.filter(i => i.date === today).length;
+    let h = `<div class="todayhead"><h1>${esc(cap(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })))}</h1><small>${nLate ? `${nLate} en retard · ` : ''}${nToday ? `${nToday} pour aujourd'hui` : "rien d'autre pour aujourd'hui"}</small></div>`;
+    h += `<div class="kpis"><div class="kpi"><span>À recevoir sous 7 j</span><b class="amt pos">${plus0(sum(in7.filter(a => a.amount > 0).map(a => a.amount)))}</b></div><div class="kpi"><span>À payer sous 7 j</span><b class="amt neg">${minus0(-sum(in7.filter(a => a.amount < 0).map(a => a.amount)))}</b></div><div class="kpi"><span>Actions ouvertes</span><b>${S.data.dossiers.filter(x => x.status !== 'termine' && x.next && x.next.text).length}</b></div></div>`;
+    const groups = [['En retard', i => i.date && i.date < today, 'late'], ["Aujourd'hui", i => i.date === today, 'now'], ['Cette semaine', i => i.date > today && i.date <= d7, ''], ['Dans le mois', i => i.date > d7 && i.date <= d31, ''], ['À planifier', i => !i.date, '']];
+    let any = false;
+    for (const [t, f, c] of groups) {
+      const list = all.filter(f); if (!list.length) continue; any = true;
+      h += `<section class="panel ag ${c}"><div class="ph"><h2>${esc(t)}</h2><small>${list.length}</small></div>${list.map(agendaRow).join('')}</section>`;
+    }
+    const later = all.filter(i => i.date > d31).length;
+    if (!any) h += '<div class="empty">Rien de prévu. Ajoute des attendus datés, des prochaines actions dans tes dossiers ou des appels dans tes notes.</div>';
+    if (later) h += `<p class="small mut ctr">Et ${later} élément${later > 1 ? 's' : ''} plus loin, au-delà d'un mois.</p>`;
+    return h;
+  }
+
+  // ================= Recherche globale (sur le téléphone, rien ne sort) =================
+  function vSearch() {
+    return `<input class="in" type="search" id="s-in" placeholder="Notes, dossiers, journal, opérations…" value="${esc(S.sq || '')}" data-inp="s-q" autocomplete="off" enterkeyhint="search" style="margin-bottom:12px"><div id="s-res">${searchResults()}</div>`;
+  }
+  function searchResults() {
+    const q = norm(S.sq || '');
+    if (q.length < 2) return '<div class="empty">Tape au moins 2 lettres. La recherche se fait sur ce téléphone : rien ne sort.</div>';
+    const has = (...xs) => norm(xs.filter(Boolean).join(' ')).includes(q);
+    const ps = S.data.poles.filter(p => has(p.name, p.note));
+    const ds = S.data.dossiers.filter(x => has(x.name, x.note, x.next && x.next.text));
+    const jr = []; for (const x of S.data.dossiers) for (const e of x.journal || []) if (has(e.text)) jr.push({ x, e });
+    jr.sort((a, b) => b.e.date.localeCompare(a.e.date));
+    const notes = S.data.notes.filter(n => !noteEmpty(n) && noteMatches(n, q)).sort(noteSort);
+    const atts = S.data.attendus.filter(a => has(a.label, a.note)).sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || (a.date || '9999').localeCompare(b.date || '9999'));
+    const ops = S.data.ops.filter(o => has(o.label, o.note)).sort((a, b) => b.date.localeCompare(a.date));
+    const sec = (t, list, row, max) => list.length ? `<section class="panel"><div class="ph"><h2>${esc(t)}</h2><small>${list.length > max ? `${max} sur ${list.length}` : list.length}</small></div>${list.slice(0, max).map(row).join('')}</section>` : '';
+    const h = sec('Pôles', ps, p => `<div class="li tap" data-act="pole-open" data-id="${esc(p.id)}">${glyphBadge(p)}<div class="t"><b>${esc(p.name)}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</div></div>`, 10)
+      + sec('Dossiers', ds, dossierRow, 15)
+      + sec('Journal', jr, ({ x, e }) => `<div class="li tap jr" data-act="dos-open" data-id="${esc(x.id)}"><span class="jdate">${esc(dateLabel(e.date, true))}</span><div class="t"><b>${esc(x.name)}</b><span class="jtext note-prev">${esc(e.text)}</span></div></div>`, 15)
+      + sec('Notes', notes, noteRow, 15)
+      + sec('Attendus', atts, a => attRow(a), 15)
+      + sec('Opérations', ops, o => opRow(o, true), 30);
+    return h || '<div class="empty">Rien ne correspond.</div>';
+  }
+
+  // ================= Saisie éclair : ranger une phrase dans un dossier =================
+  const ACT_RE = /(^|[\s,;:.])((?:relancer|rappeler|recontacter|penser à|à faire|todo|prochaine étape)(?=[\s,:]|$).*)$/i;
+  function findDossierRef(w) {
+    const r = norm(w); if (r.length < 3) return null;
+    const live = S.data.dossiers.filter(x => x.status !== 'termine');
+    return live.find(x => norm(x.name) === r) || live.find(x => norm(x.name).replace(/\s+/g, '') === r) || live.find(x => norm(x.name).startsWith(r)) || null;
+  }
+  function dossierMentioned(text) {
+    const words = new Set(norm(text).split(/[^a-z0-9]+/).filter(w => w.length >= 4));
+    return S.data.dossiers.filter(x => x.status !== 'termine').find(x => { const first = norm(x.name).split(/[^a-z0-9]+/).find(w => w.length >= 4); return first && words.has(first); }) || null;
+  }
+
+  const VIEWS = { today: vToday, search: vSearch, dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
 
   // ================= Actions =================
   const findOp = id => S.data.ops.find(o => o.id === id);
@@ -2500,7 +2658,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     'tab': t => { if (t.dataset.v === 'home') S.zoom = null; closeSheet(); goTab(t.dataset.v); },
     'go': t => go(t.dataset.v),
     'back': () => goBack(),
-    'add': () => { if (S.view === 'notes') { if (S.notesTab === 'sims') editSim(null); else openNote(null); return; } if (S.view === 'sim') { const s = simOf(S.param); if (s) editSimLine(s, null); return; } openQuickAdd(S.view === 'pole' ? { poleId: S.param } : {}); },
+    'add': () => { if (S.view === 'notes') { if (S.notesTab === 'sims') editSim(null); else openNote(null); return; } if (S.view === 'sim') { const s = simOf(S.param); if (s) editSimLine(s, null); return; } openQuickAdd(S.view === 'dossier' && dossier(S.param) ? { poleId: dossier(S.param).poleId, dossierId: S.param } : S.view === 'pole' ? { poleId: S.param } : {}); },
     'add-in': t => { closeSheet(); openQuickAdd({ poleId: t.dataset.id, categoryId: t.dataset.cat || null, dossierId: t.dataset.dos || null }); },
     'lock': () => lock(),
     'eye': () => { S.hide = !S.hide; render(); },
@@ -2537,7 +2695,9 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     'att-edit': t => { closeSheet(); editAtt(S.data.attendus.find(a => a.id === t.dataset.id)); },
     'att-done': t => { const inSheet = !!t.closest('#sheet'); attDone(t.dataset.id); if (inSheet) closeSheet(); },
     'solde-add': t => editSolde(t.dataset.id),
-    'qa-mode': t => { if (t.dataset.v === 'note') { const pid = S.qa && S.qa.poleManual ? S.qa.poleId : null; closeSheet(); openNote(null, { poleId: pid }); return; } S.qa.mode = t.dataset.v; qaRender(); },
+    'qa-mode': t => { if (t.dataset.v === 'note') { const q = S.qa || {}; const pid = q.poleManual || q.dossierId ? q.poleId : null; closeSheet(); openNote(null, { poleId: pid, dossierId: q.dossierId || null, title: q.label || '' }); return; } S.qa.mode = t.dataset.v; S.qa.modeManual = true; if (!S.qa.dateManual) S.qa.date = (S.qa.parsed && S.qa.parsed.date) || (S.qa.mode === 'op' ? todayISO() : ''); qaRender(); },
+    'qa-dos': t => { S.qa.dossierId = t.dataset.id || null; S.qa.dosManual = true; qaRender(); },
+    'search': () => { closeSheet(); if (S.view !== 'search') go('search'); setTimeout(() => { const el = $('#s-in'); if (el) el.focus(); }, 60); },
     'qa-sign': t => { S.qa.sign = Number(t.dataset.v); S.qa.signManual = true; if (S.qa.categoryId && !S.qa.catManual) { const k = cat(S.qa.categoryId).kind; if ((k === 'in' && S.qa.sign < 0) || (k === 'out' && S.qa.sign > 0)) S.qa.categoryId = null; } qaRender(); },
     'qa-pole': t => { S.qa.poleId = t.dataset.id; S.qa.poleManual = true; qaRender(); },
     'qa-cat': t => { S.qa.categoryId = S.qa.categoryId === t.dataset.id ? null : t.dataset.id; S.qa.catManual = true; qaRender(); },
@@ -2605,7 +2765,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     'set-autolock': t => { S.data.settings.autolockMin = Number(t.value); persist(); toast('Enregistré'); },
     'set-bglock': t => { S.data.settings.lockOnHide = t.checked; persist(); }
   };
-  const I = { 'f-q': t => { S.f.q = t.value; $('#oplist').innerHTML = opList(); }, 'n-q': t => { S.nq = t.value; $('#notelist').innerHTML = noteList(null); }, 'sim-note': t => { const s = simOf(S.param); if (!s) return; s.note = t.value; s.updated = Date.now(); persistSoon(); } };
+  const I = { 's-q': t => { S.sq = t.value; $('#s-res').innerHTML = searchResults(); }, 'f-q': t => { S.f.q = t.value; $('#oplist').innerHTML = opList(); }, 'n-q': t => { S.nq = t.value; $('#notelist').innerHTML = noteList(null); }, 'sim-note': t => { const s = simOf(S.param); if (!s) return; s.note = t.value; s.updated = Date.now(); persistSoon(); } };
 
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-act]'); if (!t || (!S.key && t.dataset.act !== 'sheet-close')) return;
