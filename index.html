@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j5wlqhPlNwO7WQmey77hLXmWtwm6YZkfS7SOsVNJqkQ='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kAarvucRzTCZM4nv5FgtD3RsjTSJC3A+nXjfE/pqkv0='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e1013">
@@ -299,6 +299,50 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
 .qa-prev{background:rgba(150,170,255,.06);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 4px;font-size:13.5px;line-height:1.55}
 .qa-prev>div{margin-top:4px}
 .qa-prev .tag{margin:0 4px 0 0}
+
+/* ---------- cartes de projet, constellation ---------- */
+.mapbtn{display:flex;align-items:center;gap:10px;margin:0 0 12px;text-align:left}
+.mapbtn svg{width:20px;height:20px;color:var(--a1);flex:0 0 auto}
+.mapbtn small{margin-left:auto;color:var(--ink2);font-weight:400;font-size:12.5px}
+.mapwrap{margin:4px -6px 6px}
+.pmap{width:100%;height:auto;display:block;overflow:visible}
+.pmap .mnode{cursor:pointer}
+.pmap .ml{font-size:12.5px;fill:var(--ink);font-weight:550}
+.pmap .ms{font-size:10.5px;fill:var(--ink2)}
+.pmap .mc{font-size:13.5px;fill:var(--ink);font-weight:650}
+.pmap .mnode.add .ml{fill:var(--a1);font-weight:500}
+@media (prefers-reduced-motion:no-preference){.pmap .mnode{animation:land .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}}
+.galaxyhead{margin:2px 2px 6px}
+.galaxyhead h1{margin:0;font-size:24px;font-weight:650}
+.galaxyhead small{color:var(--ink2)}
+.galwrap{margin:0 -8px;border-radius:22px;background:radial-gradient(60% 50% at 50% 50%,rgba(143,124,255,.12),transparent 70%)}
+.galaxy{width:100%;height:auto;display:block}
+.galaxy .gnode{cursor:pointer}
+.galaxy text{font-size:10.5px;fill:var(--ink2)}
+.galaxy .glp{font-size:12px;fill:var(--ink);font-weight:600}
+.galaxy .gld{fill:#c6cdef}
+.galaxy .glh{fill:#cbbfff;font-size:10px}
+@media (prefers-reduced-motion:no-preference){.galaxy .gnode{animation:land .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}}
+.glegend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:8px 0 6px;font-size:12px;color:var(--ink2)}
+.glegend span{display:inline-flex;align-items:center;gap:6px}
+.glegend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.glegend .lp{width:13px;height:13px;border:1.6px solid var(--a1);background:rgba(94,225,255,.2)}
+.glegend .ld{border:1.2px solid #8f7cff;background:rgba(143,124,255,.25)}
+.glegend .lh{width:8px;height:8px;background:#cbbfff}
+.glegend .ll{width:18px;height:0;border-radius:0;border-top:1.4px dashed var(--a1)}
+.galcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--ink);border:1px solid rgba(143,124,255,.4);border-radius:20px;padding:14px 14px;margin:0 0 12px;background:radial-gradient(120% 140% at 0% 0%,rgba(143,124,255,.22),rgba(15,21,48,.6) 60%)}
+.galcard b{display:block;font-size:16px}
+.galcard small{color:var(--ink2);font-size:13px}
+.galcard>span:nth-child(2){flex:1}
+.galcard>svg{width:18px;height:18px;color:var(--ink2)}
+.gstars{position:relative;flex:0 0 46px;height:46px}
+.gstars i{position:absolute;border-radius:50%;background:#cbbfff;box-shadow:0 0 8px #8f7cff}
+.gstars i:nth-child(1){width:12px;height:12px;left:17px;top:17px;background:#5ee1ff;box-shadow:0 0 10px #5ee1ff}
+.gstars i:nth-child(2){width:6px;height:6px;left:4px;top:8px}
+.gstars i:nth-child(3){width:7px;height:7px;left:34px;top:5px}
+.gstars i:nth-child(4){width:5px;height:5px;left:6px;top:34px}
+.gstars i:nth-child(5){width:6px;height:6px;left:36px;top:33px}
+body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink],body.ro [data-act=ppl-edit],body.ro [data-act=proj-add],body.ro [data-act=br-edit],body.ro [data-act=br-note],body.ro [data-act=map-unlink]{display:none!important}
 /* ---------- grand écran (tablette, ordinateur) ---------- */
 @media (min-width:900px){
   #root{max-width:1180px}
@@ -308,7 +352,8 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   main[data-v=home]>*,main[data-v=pole]>*,main[data-v=assets]>*,main[data-v=sim]>*{break-inside:avoid}
   main[data-v=home]>:not(.panel),main[data-v=pole]>:not(.panel),main[data-v=assets]>:not(.panel),main[data-v=sim]>:not(.panel){column-span:all}
   main[data-v=home]>.hero{max-width:540px;margin:0 auto 10px}
-  main:not([data-v=home]):not([data-v=pole]):not([data-v=assets]):not([data-v=sim]){max-width:820px;margin:0 auto}
+  main:not([data-v=home]):not([data-v=pole]):not([data-v=assets]):not([data-v=sim]):not([data-v=galaxy]){max-width:820px;margin:0 auto}
+  main[data-v=galaxy]{max-width:980px;margin:0 auto}
 }
 
 </style>
@@ -320,7 +365,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
 <script>'use strict';
 (() => {
   // ================= Constantes =================
-  const APP_VERSION = '2.6';
+  const APP_VERSION = '2.7';
   const DB_NAME = 'carnet';
   const STORE = 'kv';
   const DEMO = false; /*__DEMO_FLAG__*/
@@ -343,7 +388,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   const STATUS_LABEL = { active: 'Actif', projet: 'En projet', archive: 'Archivé' };
   const STOP = new Set(['les', 'des', 'pour', 'avec', 'sur', 'une', 'aux', 'par', 'dans', 'frais', 'paiement', 'virement', 'prelevement', 'prlv', 'vir', 'carte', 'achat', 'facture', 'sepa', 'recu', 'emis', 'du', 'de', 'la', 'le', 'et', 'en']);
   const TABS = ['home', 'ops', 'att', 'notes', 'assets'];
-  const TITLES = { today: "Aujourd'hui", search: 'Recherche', dossier: '', home: 'Carnet', ops: 'Flux', att: 'Flux', notes: 'Notes', sim: 'Simulation', assets: 'Patrimoine', menu: 'Outils et réglages', pole: 'Pôle', poles: 'Pôles', recurring: 'Récurrents', import: 'Importer', rules: 'Règles de classement', cats: 'Catégories', settings: 'Sécurité et sauvegarde' };
+  const TITLES = { map: '', galaxy: '', today: "Aujourd'hui", search: 'Recherche', dossier: '', home: 'Carnet', ops: 'Flux', att: 'Flux', notes: 'Notes', sim: 'Simulation', assets: 'Patrimoine', menu: 'Outils et réglages', pole: 'Pôle', poles: 'Pôles', recurring: 'Récurrents', import: 'Importer', rules: 'Règles de classement', cats: 'Catégories', settings: 'Sécurité et sauvegarde' };
 
   // ================= Utilitaires =================
   const $ = (s, r = document) => r.querySelector(s);
@@ -398,6 +443,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   function hpush(st) { try { history.pushState(st, ''); } catch (e) { } }
 
   const P = {
+    map: '<circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="6" r="2"/><circle cx="19.5" cy="6" r="2"/><circle cx="4.5" cy="18" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6.3 7l3.6 3.4M17.7 7l-3.6 3.4M6.3 17l3.6-3.4M17.7 17l-3.6-3.4"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     flag: '<path d="M5 21V4h11l-1.6 4L16 12H5"/>',
@@ -505,6 +551,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     for (const k of ['poles', 'categories', 'assetTypes', 'ops', 'attendus', 'soldes', 'rules', 'recurring', 'assets', 'debts', 'fiches', 'notebooks', 'notes', 'sims', 'dossiers', 'reperes']) if (!Array.isArray(d[k])) d[k] = e[k];
     if (!Array.isArray(d.settings.reperesVus)) d.settings.reperesVus = [];
     d.dossiers = d.dossiers.filter(x => x && x.id && x.name);
+    for (const o of d.poles.concat(d.dossiers)) for (const k of ['branches', 'links', 'people']) if (!Array.isArray(o[k])) o[k] = [];
     for (const x of d.dossiers) { if (!Array.isArray(x.journal)) x.journal = []; if (!['client', 'activite', 'participation', 'projet', 'autre'].includes(x.kind)) x.kind = 'autre'; if (!['actif', 'idee', 'termine'].includes(x.status)) x.status = 'actif'; }
     if (!d.notebooks.length) d.notebooks = e.notebooks;
     for (const n of d.notes) { if (!Array.isArray(n.items)) n.items = []; n.title = n.title || ''; n.body = n.body || ''; }
@@ -942,8 +989,9 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     if (S.view === 'pole' && !p) { S.view = 'home'; S.stack = []; }
     if (S.view === 'sim' && !simOf(S.param)) { S.view = 'notes'; S.stack = []; }
     if (S.view === 'dossier' && !dossier(S.param)) { S.view = 'home'; S.stack = []; }
+    if (S.view === 'map' && !ownerOf(S.param)) { S.view = 'notes'; S.stack = []; }
     if (S.zoom && !pole(S.zoom)) S.zoom = null;
-    $('#title').textContent = p || S.view === 'sim' || S.view === 'dossier' ? '' : (TITLES[S.view] || 'Carnet');
+    $('#title').textContent = p || ['sim', 'dossier', 'map', 'galaxy'].includes(S.view) ? '' : (TITLES[S.view] || 'Carnet');
     $('#back').hidden = !S.stack.length;
     $('.brand .mark').style.display = S.stack.length ? 'none' : '';
     $('#eye').innerHTML = icon(S.hide ? 'eyeoff' : 'eye');
@@ -1099,6 +1147,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     h += `<div class="note" style="display:flex;justify-content:space-between;gap:10px"><span>Net + attendus</span><b class="amt ${cls(st.proj)}" style="color:inherit">${eur(st.proj, true)}</b></div>`;
     h += `<div class="actrow"><button class="btn" data-act="add-in" data-id="${esc(p.id)}">${icon('plus')} Opération</button><button class="btn" data-act="att-add" data-id="${esc(p.id)}">${icon('att')} Attendu</button></div>`;
     h += repBlock(reperesFor(p.id)) + holdingPanel(p) + dossiersPanel(p);
+    h += `<button class="btn block mapbtn" data-act="map-open" data-id="p:${esc(p.id)}">${icon('map')} Carte du pôle<small>branches, liens, intervenants</small></button>`;
     const cats = catBreakdown(p.id);
     h += `<section class="panel"><div class="ph"><h2>Par catégorie</h2><small>${esc(periodLabel())}</small></div>`;
     if (!cats.length) h += `<div class="empty">${p.source === 'fiche' ? 'Rien sur cette période. Les chiffres arrivent avec la fiche.' : 'Rien sur cette période. Ajoute une opération ou un attendu.'}</div>`;
@@ -1737,12 +1786,14 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     const ensureDossier = (pid, name, pr) => {
       if (!name || !pid) return null;
       let x = d.dossiers.find(y => y.poleId === pid && norm(y.name) === norm(name));
-      if (!x) { x = { id: uid(), poleId: pid, name: String(name), kind: 'autre', status: 'actif', next: null, journal: [], forme: '', pct: null, note: '', private: false, created: Date.now() }; d.dossiers.push(x); n.dossiers++; }
+      if (!x) { x = { id: uid(), poleId: pid, name: String(name), kind: 'autre', status: 'actif', next: null, journal: [], forme: '', pct: null, note: '', private: false, branches: [], links: [], people: [], created: Date.now() }; d.dossiers.push(x); n.dossiers++; }
       if (pr) {
         if (DKIND[pr.kind]) x.kind = pr.kind; if (DSTATUS[pr.status]) x.status = pr.status;
         if (pr.forme != null && FORMES.includes(pr.forme)) x.forme = pr.forme;
         if (pr.pct !== undefined) x.pct = pr.pct == null || pr.pct === '' || Number.isNaN(Number(pr.pct)) ? null : Math.max(0, Math.min(100, Number(pr.pct)));
         if (pr.note) x.note = String(pr.note); if (pr.private != null) x.private = !!pr.private;
+        if (Array.isArray(pr.people)) { x.people = x.people || []; for (const nm of pr.people) if (nm && !x.people.some(y => norm(y) === norm(nm))) x.people.push(String(nm)); }
+        if (Array.isArray(pr.branches)) { x.branches = x.branches || []; for (const nm of pr.branches) if (nm && !x.branches.some(y => norm(y.name) === norm(nm))) x.branches.push({ id: uid(), name: String(nm) }); }
         if (pr.next && pr.next.text && !(x.next && x.next.text)) x.next = { text: String(pr.next.text), date: parseDate(pr.next.date || '') || '' };
       }
       return x.id;
@@ -2084,13 +2135,15 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   function noteRow(n) {
     const nb = notebook(n.notebookId), p = pole(n.poleId), items = n.items || [], done = items.filter(i => i.done).length;
     const prev = String(n.body || '').split('\n').map(s => s.trim()).find(Boolean) || items.filter(i => !i.done).map(i => i.text).join(' · ');
-    const meta = [nb ? nb.name : '', n.person ? 'avec ' + n.person : '', p ? p.name : '', n.dossierId && dossier(n.dossierId) ? dossier(n.dossierId).name : '', n.when ? dateLabel(n.when, true) : '', items.length ? `${done}/${items.length} sujets` : ''].filter(Boolean).join(' · ');
+    const br = n.branchId && findBranch(n.branchId);
+    const meta = [nb ? nb.name : '', n.person ? 'avec ' + n.person : '', p ? p.name : '', n.dossierId && dossier(n.dossierId) ? dossier(n.dossierId).name : '', br ? br.b.name : '', n.when ? dateLabel(n.when, true) : '', items.length ? `${done}/${items.length} sujets` : ''].filter(Boolean).join(' · ');
     const late = n.when && n.when < todayISO() && done < items.length;
     return `<div class="li tap" data-act="note-open" data-id="${esc(n.id)}"><span class="nico ${n.pinned ? 'pin' : ''}">${icon(n.pinned ? 'pin' : 'note')}</span><div class="t"><b>${esc(n.title || 'Sans titre')}${n.private ? ' ' + lockMini : ''}</b>${prev ? `<small class="note-prev">${esc(prev)}</small>` : ''}<small class="${late ? 'neg' : ''}">${esc(meta)}</small></div><small class="mut" style="flex:0 0 auto">${esc(new Date(n.updated || Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}</small></div>`;
   }
   function vNotes() {
     const nN = S.data.notes.filter(n => !noteEmpty(n)).length, nS = S.data.sims.length;
-    let h = `<div class="seg wide"><button data-act="notes-tab" data-v="notes" class="${S.notesTab !== 'sims' ? 'on' : ''}">Notes (${nN})</button><button data-act="notes-tab" data-v="sims" class="${S.notesTab === 'sims' ? 'on' : ''}">Simulations (${nS})</button></div>`;
+    let h = `<div class="seg wide"><button data-act="notes-tab" data-v="notes" class="${!['sims', 'proj'].includes(S.notesTab) ? 'on' : ''}">Notes (${nN})</button><button data-act="notes-tab" data-v="proj" class="${S.notesTab === 'proj' ? 'on' : ''}">Projets</button><button data-act="notes-tab" data-v="sims" class="${S.notesTab === 'sims' ? 'on' : ''}">Simulations (${nS})</button></div>`;
+    if (S.notesTab === 'proj') return h + projectsList();
     if (S.notesTab === 'sims') return h + `<div class="note">Creuse une idée en chiffres : ce que tu sors, ce que tu encaisses, et quand. Le carnet calcule le gain, le rendement, le temps pour récupérer ta mise et la projection.</div><section class="panel">${simList(null)}</section><button class="btn primary block" data-act="sim-add">${icon('plus')} Nouvelle simulation</button>`;
     h += `<input class="in" type="search" placeholder="Rechercher dans les notes" value="${esc(S.nq)}" data-inp="n-q" style="margin-bottom:10px">`;
     h += `<div class="chips">${[{ id: '', name: 'Toutes' }].concat(S.data.notebooks).map(nb => `<button class="chip ${(S.nb || '') === nb.id ? 'on' : ''}" data-act="nb-filter" data-id="${esc(nb.id)}">${esc(nb.name)}</button>`).join('')}<button class="chip" data-act="nb-add">${icon('plus')} Carnet</button></div>`;
@@ -2101,7 +2154,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
   function openNote(n, preset) {
     preset = preset || {};
     if (!n) {
-      n = { id: uid(), title: preset.title || '', body: '', notebookId: preset.notebookId || S.nb || (S.data.notebooks[0] || {}).id || null, poleId: preset.poleId || null, dossierId: preset.dossierId || null, person: '', when: '', pinned: false, private: false, items: [], created: Date.now(), updated: Date.now() };
+      n = { id: uid(), branchId: preset.branchId || null, title: preset.title || '', body: '', notebookId: preset.notebookId || S.nb || (S.data.notebooks[0] || {}).id || null, poleId: preset.poleId || null, dossierId: preset.dossierId || null, person: '', when: '', pinned: false, private: false, items: [], created: Date.now(), updated: Date.now() };
       S.data.notes.push(n);
     }
     const nbOpts = S.data.notebooks.map(x => ({ v: x.id, t: x.name }));
@@ -2419,6 +2472,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     const p = pole(x.poleId); const t = dossierTotals(x.id); const late = nextDue(x);
     let h = `<div class="polehead">${glyphBadge(p, 'big')}<div style="min-width:0"><h1>${esc(x.name)}${x.private ? ' ' + lockMini : ''}</h1><small><span class="tag" style="margin:0 6px 0 0">${esc(DKIND[x.kind] || 'Dossier')}</span><button class="lnk inl" data-act="pole-open" data-id="${esc(x.poleId)}">${esc(p ? p.name : 'Sans pôle')}</button>${x.status !== 'actif' ? ' · ' + esc(DSTATUS[x.status]) : ''}</small></div></div>`;
     if (x.note) h += `<div class="note">${esc(x.note)}</div>`;
+    h += `<button class="btn block mapbtn" data-act="map-open" data-id="d:${esc(x.id)}">${icon('map')} Carte du projet<small>${(x.branches || []).length} branche${(x.branches || []).length > 1 ? 's' : ''}${peopleOf(x).length ? ` · ${peopleOf(x).length} intervenant${peopleOf(x).length > 1 ? 's' : ''}` : ''}</small></button>`;
     h += repHtml(reperesFor(x.poleId, x.id));
     h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(t.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-t.out)}</b></div><div class="kpi tap" data-act="tab" data-v="att"><span>Attendus nets</span><b class="amt attc">${eur0(t.recv + t.pay, true)}</b></div>${x.kind === 'participation' ? `<div class="kpi"><span>Détenu</span><b>${x.pct != null ? esc(fmtPct(x.pct)) : '—'}</b></div><div class="kpi"><span>Forme</span><b>${esc(x.forme || '—')}</b></div>` : ''}</div>`;
     h += `<section class="panel nextp${late ? ' due' : ''}"><div class="ph"><h2>Prochaine action</h2><button class="lnk" data-act="dos-next" data-id="${esc(x.id)}">${x.next && x.next.text ? 'Modifier' : 'Définir'}</button></div>`;
@@ -2450,6 +2504,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
         { id: 'forme', type: 'select', label: 'Forme de la société (pour une participation)', options: FORMES.map(v => ({ v, t: v || '—' })), value: x.forme || '' },
         { id: 'pct', type: 'number', label: '% détenu (pour une participation)', value: x.pct == null ? '' : x.pct, min: 0, max: 100 },
         { id: 'note', type: 'textarea', label: 'Description', value: x.note },
+        { id: 'people', label: 'Intervenants (séparés par des virgules)', value: (x.people || []).join(', '), placeholder: 'ex : Hugo, notaire, banquier CMB' },
         { id: 'private', type: 'checkbox', label: 'Privé : ne sort ni dans les bilans, ni dans les copies sans éléments privés', value: !!x.private }
       ],
       deleteLabel: 'Supprimer le dossier',
@@ -2465,12 +2520,14 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
         if (!v.poleId) return 'Choisis un pôle';
         const pct = v.pct === '' || Number.isNaN(Number(String(v.pct).replace(',', '.'))) ? null : Math.max(0, Math.min(100, Number(String(v.pct).replace(',', '.'))));
         const moved = !isNew && x.poleId !== v.poleId;
-        Object.assign(x, { name: v.name, poleId: v.poleId, kind: v.kind, status: v.status, forme: v.forme, pct, note: v.note, private: !!v.private, updated: Date.now() });
+        const seenP = new Set();
+        Object.assign(x, { name: v.name, poleId: v.poleId, kind: v.kind, status: v.status, forme: v.forme, pct, note: v.note, private: !!v.private, people: v.people.split(/[,;]/).map(y => y.trim()).filter(y => y && !seenP.has(norm(y)) && seenP.add(norm(y))), updated: Date.now() });
+        if (isNew) { x.branches = x.branches || []; x.links = x.links || []; if (x.kind === 'projet' && !x.branches.length) x.branches = DEFAULT_BRANCHES.map(name => ({ id: uid(), name })); }
         if (moved) for (const k of ['ops', 'attendus', 'notes', 'sims']) for (const o of S.data[k]) if (o.dossierId === x.id) o.poleId = x.poleId;
         if (isNew) S.data.dossiers.push(x);
         persist();
-        if (isNew) { closeSheet(); go('dossier', x.id); }
-        toast(isNew ? 'Dossier créé' : 'Enregistré');
+        if (isNew) { closeSheet(); go(x.kind === 'projet' ? 'map' : 'dossier', x.kind === 'projet' ? 'd:' + x.id : x.id); }
+        toast(isNew ? (x.kind === 'projet' ? 'Projet créé' : 'Dossier créé') : 'Enregistré');
       }
     });
   }
@@ -2629,7 +2686,8 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     const atts = S.data.attendus.filter(a => has(a.label, a.note)).sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || (a.date || '9999').localeCompare(b.date || '9999'));
     const ops = S.data.ops.filter(o => has(o.label, o.note)).sort((a, b) => b.date.localeCompare(a.date));
     const sec = (t, list, row, max) => list.length ? `<section class="panel"><div class="ph"><h2>${esc(t)}</h2><small>${list.length > max ? `${max} sur ${list.length}` : list.length}</small></div>${list.slice(0, max).map(row).join('')}</section>` : '';
-    const h = sec('Pôles', ps, p => `<div class="li tap" data-act="pole-open" data-id="${esc(p.id)}">${glyphBadge(p)}<div class="t"><b>${esc(p.name)}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</div></div>`, 10)
+    const ppl = [...allPeople().values()].filter(pe => norm(pe.name).includes(q));
+    const h = sec('Personnes', ppl, pe => `<div class="li tap" data-act="person-open" data-id="${esc(pe.name)}"><span class="nico">${icon('perso')}</span><div class="t"><b>${esc(pe.name)}</b><small>${pe.refs.size} projet${pe.refs.size > 1 ? 's' : ''} ou pôle${pe.refs.size > 1 ? 's' : ''}</small></div></div>`, 10) + sec('Pôles', ps, p => `<div class="li tap" data-act="pole-open" data-id="${esc(p.id)}">${glyphBadge(p)}<div class="t"><b>${esc(p.name)}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</div></div>`, 10)
       + sec('Dossiers', ds, dossierRow, 15)
       + sec('Journal', jr, ({ x, e }) => `<div class="li tap jr" data-act="dos-open" data-id="${esc(x.id)}"><span class="jdate">${esc(dateLabel(e.date, true))}</span><div class="t"><b>${esc(x.name)}</b><span class="jtext note-prev">${esc(e.text)}</span></div></div>`, 15)
       + sec('Notes', notes, noteRow, 15)
@@ -2650,7 +2708,189 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     return S.data.dossiers.filter(x => x.status !== 'termine').find(x => { const first = norm(x.name).split(/[^a-z0-9]+/).find(w => w.length >= 4); return first && words.has(first); }) || null;
   }
 
-  const VIEWS = { today: vToday, search: vSearch, dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
+  // ================= Cartes de projet =================
+  // Une carte s'ouvre sur un pôle ou un dossier : à gauche ce qui est financier (dossiers, liens, simulations),
+  // à droite les branches de notes (cahier des charges, idées, financement…) et les intervenants.
+  const DEFAULT_BRANCHES = ['Cahier des charges', 'Idées', 'Financement'];
+  const ownerOf = ref => { if (!ref) return null; const [t, id] = String(ref).split(':'); const o = t === 'p' ? pole(id) : t === 'd' ? dossier(id) : null; return o ? { t, o, ref: `${t}:${o.id}` } : null; };
+  const ownerName = ref => { const w = ownerOf(ref); return w ? w.o.name : ''; };
+  const ownerColor = w => safeColor(w.t === 'p' ? w.o.color : (pole(w.o.poleId) || {}).color);
+  const branchNotes = bid => S.data.notes.filter(n => !noteEmpty(n) && n.branchId === bid).sort(noteSort);
+  function findBranch(bid) { for (const o of S.data.poles.concat(S.data.dossiers)) { const b = (o.branches || []).find(x => x.id === bid); if (b) return { o, b, ref: (S.data.poles.includes(o) ? 'p:' : 'd:') + o.id }; } return null; }
+  const peopleOf = o => (o.people || []).filter(Boolean);
+  function mapLeft(w) {
+    const out = [];
+    if (w.t === 'd') { const p = pole(w.o.poleId); if (p) out.push({ label: p.name, sub: 'Pôle', act: 'map-open', id: 'p:' + p.id, c: safeColor(p.color) }); }
+    if (w.t === 'p') for (const x of liveDossiers(w.o.id)) { const t = dossierTotals(x.id); out.push({ label: x.name, sub: t.net ? eur0(t.net, true) : DKIND[x.kind], act: 'map-open', id: 'd:' + x.id, c: safeColor(w.o.color) }); }
+    for (const l of w.o.links || []) { const lw = ownerOf(l); if (lw) out.push({ label: lw.o.name, sub: lw.t === 'p' ? 'Pôle lié' : 'Dossier lié', act: 'map-link', id: l, c: ownerColor(lw), link: true }); }
+    const sims = S.data.sims.filter(s => (w.t === 'd' ? s.dossierId === w.o.id : s.poleId === w.o.id && !s.dossierId));
+    for (const s of sims) { const c = simCompute(s, 1); out.push({ label: s.name, sub: 'Simulation ' + eur0(c.net, true), act: 'sim-open', id: s.id, c: '#f7c15a', sim: true }); }
+    return out;
+  }
+  function mapRight(w) {
+    const out = (w.o.branches || []).map(b => { const n = branchNotes(b.id).length; return { label: b.name, sub: n ? `${n} note${n > 1 ? 's' : ''}` : 'vide', act: 'br-open', id: b.id }; });
+    const ppl = peopleOf(w.o);
+    out.push({ label: 'Intervenants', sub: ppl.length ? ppl.slice(0, 3).join(', ') + (ppl.length > 3 ? '…' : '') : 'personne encore', act: 'ppl-edit', id: w.ref, ppl: true });
+    return out;
+  }
+  // Coupe un nom en 2 lignes sur les espaces (la 2e ligne finit par … si besoin)
+  function wrap2(str, max) {
+    const words = String(str).split(/\s+/); let a = '', i = 0;
+    while (i < words.length && (a + (a ? ' ' : '') + words[i]).length <= max) { a += (a ? ' ' : '') + words[i]; i++; }
+    if (!a) { a = words[0].slice(0, max - 1) + '…'; i = 1; }
+    let b = words.slice(i).join(' ');
+    if (b.length > max) b = b.slice(0, max - 1).trim() + '…';
+    return [a, b];
+  }
+  function mapSvg(w) {
+    const L = mapLeft(w).concat([{ label: '+ Lien', act: 'map-addlink', id: w.ref, add: true }]);
+    const R = mapRight(w).concat([{ label: '+ Branche', act: 'br-add', id: w.ref, add: true }]);
+    const W = 360, rowH = 48, n = Math.max(L.length, R.length, 3), H = n * rowH + 36, cx = 180, cy = H / 2, c = ownerColor(w);
+    const ys = k => cy + (-(k - 1) / 2) * rowH;
+    let s = `<svg class="pmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte de ${esc(w.o.name)}"><defs><filter id="mg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+    const node = (side, it, i, k) => {
+      const y = ys(k) + i * rowH, x = side === 'l' ? 4 : 256, w2 = 100, h = 36, ex = side === 'l' ? x + w2 : x, sx = side === 'l' ? cx - 50 : cx + 50;
+      const col = it.c || (it.ppl ? '#cbbfff' : '#8f7cff');
+      let g = it.add ? '' : `<path d="M${sx} ${cy} C ${side === 'l' ? sx - 30 : sx + 30} ${cy}, ${side === 'l' ? ex + 30 : ex - 30} ${y}, ${ex} ${y}" fill="none" stroke="${col}" stroke-opacity=".45" stroke-width="1.2"${it.link ? ' stroke-dasharray="4 4"' : ''}/>`;
+      const lab = it.label.length > 14 ? it.label.slice(0, 13) + '…' : it.label;
+      g += `<g class="mnode${it.add ? ' add' : ''}" data-act="${it.act}" data-id="${esc(it.id)}" style="--d:${80 + i * 50}ms"><rect x="${x}" y="${y - h / 2}" width="${w2}" height="${h}" rx="12" fill="${it.add ? 'transparent' : col}" fill-opacity="${it.add ? 0 : 0.14}" stroke="${col}" stroke-opacity="${it.add ? 0.5 : 0.8}" ${it.add ? 'stroke-dasharray="4 4"' : ''}/><text x="${x + w2 / 2}" y="${y + (it.sub ? -3 : 4)}" text-anchor="middle" class="ml">${esc(lab)}</text>${it.sub ? `<text x="${x + w2 / 2}" y="${y + 11}" text-anchor="middle" class="ms">${esc(String(it.sub).length > 18 ? String(it.sub).slice(0, 17) + '…' : it.sub)}</text>` : ''}</g>`;
+      return g;
+    };
+    L.forEach((it, i) => { s += node('l', it, i, L.length); });
+    R.forEach((it, i) => { s += node('r', it, i, R.length); });
+    const [l1, l2] = wrap2(w.o.name, 13);
+    s += `<g class="mnode center" data-act="${w.t === 'p' ? 'pole-open' : 'dos-open'}" data-id="${esc(w.o.id)}"><rect x="${cx - 50}" y="${cy - 34}" width="100" height="68" rx="20" fill="#0b1029" stroke="${c}" stroke-width="1.6" filter="url(#mg)"/><text x="${cx}" y="${cy + (l2 ? -8 : -2)}" text-anchor="middle" class="mc">${esc(l1)}</text>${l2 ? `<text x="${cx}" y="${cy + 8}" text-anchor="middle" class="mc">${esc(l2)}</text>` : ''}<text x="${cx}" y="${cy + 24}" text-anchor="middle" class="ms">${esc(w.t === 'p' ? 'Pôle' : DKIND[w.o.kind] || 'Dossier')}</text></g>`;
+    return s + '</svg>';
+  }
+  function vMap() {
+    const w = ownerOf(S.param); if (!w) return '';
+    const p = w.t === 'p' ? w.o : pole(w.o.poleId);
+    let h = `<div class="polehead">${glyphBadge(p, 'big')}<div style="min-width:0"><h1>${esc(w.o.name)}</h1><small>Carte du ${w.t === 'p' ? 'pôle' : 'projet'} · <button class="lnk inl" data-act="${w.t === 'p' ? 'pole-open' : 'dos-open'}" data-id="${esc(w.o.id)}">chiffres et journal</button></small></div></div>`;
+    h += `<div class="mapwrap">${mapSvg(w)}</div><p class="small mut ctr" style="margin:-4px 0 12px">À gauche le financier, à droite tes notes. Touche une bulle pour l'ouvrir.</p>`;
+    const br = w.o.branches || [];
+    h += `<section class="panel"><div class="ph"><h2>Branches</h2><button class="lnk" data-act="br-add" data-id="${esc(w.ref)}">Ajouter</button></div>${br.length ? br.map(b => { const ns = branchNotes(b.id); return `<div class="li tap" data-act="br-open" data-id="${esc(b.id)}"><span class="nico">${icon('note')}</span><div class="t"><b>${esc(b.name)}</b><small class="note-prev">${esc(ns.length ? ns.map(n => n.title || 'Sans titre').join(' · ') : 'Aucune note')}</small></div><small class="mut">${ns.length}</small></div>`; }).join('') : '<div class="empty">Ajoute des branches : cahier des charges, idées, financement…</div>'}</section>`;
+    const ppl = peopleOf(w.o);
+    h += `<section class="panel"><div class="ph"><h2>Intervenants</h2><button class="lnk" data-act="ppl-edit" data-id="${esc(w.ref)}">${ppl.length ? 'Modifier' : 'Ajouter'}</button></div>${ppl.length ? `<div class="chips">${ppl.map(n => `<button class="chip" data-act="person-open" data-id="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '<div class="empty">Les personnes que tu croises sur ce projet : associé, banquier, notaire…</div>'}</section>`;
+    return h;
+  }
+  function branchSheet(bid) {
+    const f = findBranch(bid); if (!f) return;
+    const ns = branchNotes(bid);
+    openSheet(`<h2>${esc(f.b.name)}</h2><p class="small mut" style="margin:-6px 0 10px">${esc(f.o.name)}</p>${ns.length ? ns.map(noteRow).join('') : '<div class="empty">Aucune note dans cette branche.</div>'}<div class="actions"><button class="btn" data-act="br-edit" data-id="${esc(bid)}">${icon('edit')} Renommer</button><button class="btn primary" data-act="br-note" data-id="${esc(bid)}">${icon('plus')} Note</button></div>`);
+  }
+  function editBranch(ref, bid) {
+    const w = ownerOf(ref) || (bid && findBranch(bid) ? ownerOf(findBranch(bid).ref) : null); if (!w) return;
+    const b = bid ? (w.o.branches || []).find(x => x.id === bid) : null; const isNew = !b;
+    formSheet({
+      title: isNew ? 'Nouvelle branche' : 'Branche', focus: 'name',
+      intro: isNew ? '<div class="note">Une branche regroupe des notes sur un thème du projet : cahier des charges, idées, financement, juridique…</div>' : '',
+      fields: [{ id: 'name', label: 'Nom', value: b ? b.name : '', placeholder: 'ex : Financement' }],
+      deleteLabel: 'Supprimer la branche',
+      onDelete: isNew ? null : () => { w.o.branches = w.o.branches.filter(x => x.id !== b.id); for (const n of S.data.notes) if (n.branchId === b.id) n.branchId = null; persist(); toast('Branche supprimée, ses notes restent dans le carnet'); },
+      onSave: v => { if (!v.name) return 'Nom manquant'; if (b) b.name = v.name; else (w.o.branches = w.o.branches || []).push({ id: uid(), name: v.name }); persist(); toast(isNew ? 'Branche ajoutée' : 'Enregistré'); }
+    });
+  }
+  function addLink(ref) {
+    const w = ownerOf(ref); if (!w) return;
+    const opts = [{ v: '', t: 'Choisir' }].concat(livePoles().filter(p => !(w.t === 'p' && p.id === w.o.id)).map(p => ({ v: 'p:' + p.id, t: p.name + ' (pôle)' })), S.data.dossiers.filter(x => x.status !== 'termine' && !(w.t === 'd' && x.id === w.o.id)).map(x => ({ v: 'd:' + x.id, t: `${x.name} (${poleName(x.poleId)})` })));
+    formSheet({
+      title: 'Relier à…', intro: '<div class="note">Relie ce projet à un pôle ou à un dossier : une société, un bien, un autre projet. Le lien apparaît dans la carte et dans la constellation.</div>',
+      fields: [{ id: 'to', type: 'select', label: 'Pôle ou dossier', options: opts, value: '' }],
+      onSave: v => { if (!v.to) return 'Choisis un pôle ou un dossier'; w.o.links = (w.o.links || []).filter(l => l !== v.to).concat([v.to]); persist(); toast('Lien ajouté'); }
+    });
+  }
+  function linkSheet(ref) {
+    const w = S.view === 'map' ? ownerOf(S.param) : null; const lw = ownerOf(ref); if (!w || !lw) return;
+    openSheet(`<h2>${esc(lw.o.name)}</h2><p class="small mut" style="margin:-6px 0 12px">Relié à ${esc(w.o.name)}</p><div class="actions"><button class="btn danger" data-act="map-unlink" data-id="${esc(ref)}">Retirer le lien</button><button class="btn primary" data-act="map-open" data-id="${esc(ref)}">Ouvrir sa carte</button></div>`);
+  }
+  function editPeople(ref) {
+    const w = ownerOf(ref); if (!w) return;
+    formSheet({
+      title: 'Intervenants', focus: 'ppl',
+      intro: `<div class="note">Les personnes liées à ${esc(w.o.name)}, séparées par des virgules. Elles apparaissent dans la constellation, reliées à ce projet.</div>`,
+      fields: [{ id: 'ppl', type: 'textarea', label: 'Noms', value: peopleOf(w.o).join(', '), placeholder: 'ex : Hugo, notaire Le Gall, banquier CMB' }],
+      onSave: v => { const seen = new Set(); w.o.people = v.ppl.split(/[,\n;]/).map(x => x.trim()).filter(x => x && !seen.has(norm(x)) && seen.add(norm(x))); persist(); toast('Intervenants enregistrés'); }
+    });
+  }
+
+  // ---------- Personnes ----------
+  function allPeople() {
+    const m = new Map(); const add = (name, ref) => { const k = norm(name); if (!k) return; if (!m.has(k)) m.set(k, { name: name.trim(), refs: new Set() }); if (ref) m.get(k).refs.add(ref); };
+    for (const p of S.data.poles) for (const n of p.people || []) add(n, 'p:' + p.id);
+    for (const x of S.data.dossiers) for (const n of x.people || []) add(n, 'd:' + x.id);
+    for (const n of S.data.notes) if (!noteEmpty(n) && n.person) add(n.person, n.dossierId ? 'd:' + n.dossierId : n.poleId ? 'p:' + n.poleId : null);
+    return m;
+  }
+  function personSheet(name) {
+    const k = norm(name); const pe = allPeople().get(k); const nm = pe ? pe.name : name;
+    const refs = pe ? [...pe.refs].map(ownerOf).filter(Boolean) : [];
+    const notes = S.data.notes.filter(n => !noteEmpty(n) && norm(n.person || '') === k).sort(noteSort);
+    const jr = []; for (const x of S.data.dossiers) for (const e of x.journal || []) if (norm(e.text).split(/[^a-z0-9]+/).includes(k.split(' ')[0])) jr.push({ x, e });
+    let h = `<h2>${esc(nm)}</h2>`;
+    h += refs.length ? `<div class="lbl">Projets et pôles</div>` + refs.map(w => w.t === 'p' ? `<div class="li tap" data-act="map-open" data-id="${esc(w.ref)}">${glyphBadge(w.o)}<div class="t"><b>${esc(w.o.name)}</b><small>Pôle</small></div></div>` : dossierRow(w.o)).join('') : '';
+    h += notes.length ? `<div class="lbl">Notes</div>` + notes.map(noteRow).join('') : '';
+    h += jr.length ? `<div class="lbl">Dans les journaux</div>` + jr.slice(0, 12).map(({ x, e }) => `<div class="li tap jr" data-act="dos-open" data-id="${esc(x.id)}"><span class="jdate">${esc(dateLabel(e.date, true))}</span><div class="t"><b>${esc(x.name)}</b><span class="jtext note-prev">${esc(e.text)}</span></div></div>`).join('') : '';
+    if (!refs.length && !notes.length && !jr.length) h += '<p class="mut">Cette personne n\'apparaît nulle part pour l\'instant.</p>';
+    openSheet(h);
+  }
+
+  // ================= Constellation : tout ce qui est relié à quoi =================
+  function galaxyGraph() {
+    const nodes = [], edges = [], idx = new Map();
+    const addN = n => { idx.set(n.id, nodes.length); nodes.push(n); };
+    const addE = (a, b, kind) => { if (idx.has(a) && idx.has(b) && a !== b && !edges.some(e => (e.a === a && e.b === b) || (e.a === b && e.b === a))) edges.push({ a, b, kind }); };
+    for (const p of livePoles()) addN({ id: 'p:' + p.id, t: 'p', o: p, label: p.name, c: safeColor(p.color), r: 13 });
+    for (const x of S.data.dossiers) if (x.status !== 'termine' && idx.has('p:' + x.poleId)) addN({ id: 'd:' + x.id, t: 'd', o: x, label: x.name, c: safeColor(pole(x.poleId).color), r: 7.5 });
+    for (const x of S.data.dossiers) addE('d:' + x.id, 'p:' + x.poleId, 'parent');
+    for (const o of S.data.poles.concat(S.data.dossiers)) { const me = (S.data.poles.includes(o) ? 'p:' : 'd:') + o.id; for (const l of o.links || []) addE(me, l, 'link'); }
+    for (const [k, pe] of allPeople()) { const refs = [...pe.refs].filter(r => idx.has(r)); if (!refs.length) continue; addN({ id: 'h:' + k, t: 'h', name: pe.name, label: pe.name, c: '#cbbfff', r: 4.5 }); for (const r of refs) addE('h:' + k, r, 'person'); }
+    return { nodes, edges, idx };
+  }
+  function galaxyLayout(g, W, H) {
+    const n = g.nodes.length; if (!n) return;
+    g.nodes.forEach((nd, i) => { const a = i * 2.399963, rr = 30 + 12 * Math.sqrt(i); nd.x = W / 2 + rr * Math.cos(a); nd.y = H / 2 + rr * Math.sin(a); nd.vx = 0; nd.vy = 0; });
+    const E = g.edges.map(e => ({ s: g.nodes[g.idx.get(e.a)], t: g.nodes[g.idx.get(e.b)], L: e.kind === 'parent' ? 46 : e.kind === 'person' ? 40 : 70 }));
+    for (let it = 0; it < 320; it++) {
+      const k = 1 - it / 320;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const a = g.nodes[i], b = g.nodes[j]; let dx = b.x - a.x, dy = b.y - a.y; let d2 = dx * dx + dy * dy || 0.01;
+        const f = (a.t === 'p' && b.t === 'p' ? 2600 : 900) / d2; const d = Math.sqrt(d2); dx /= d; dy /= d;
+        a.vx -= dx * f; a.vy -= dy * f; b.vx += dx * f; b.vy += dy * f;
+      }
+      for (const e of E) { let dx = e.t.x - e.s.x, dy = e.t.y - e.s.y; const d = Math.sqrt(dx * dx + dy * dy) || 0.01; const f = (d - e.L) * 0.06; dx /= d; dy /= d; e.s.vx += dx * f; e.s.vy += dy * f; e.t.vx -= dx * f; e.t.vy -= dy * f; }
+      for (const nd of g.nodes) { nd.vx += (W / 2 - nd.x) * 0.012; nd.vy += (H / 2 - nd.y) * 0.012; nd.x += Math.max(-8, Math.min(8, nd.vx)) * k; nd.y += Math.max(-8, Math.min(8, nd.vy)) * k; nd.vx *= 0.5; nd.vy *= 0.5; }
+    }
+    const xs = g.nodes.map(nd => nd.x), ys = g.nodes.map(nd => nd.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const sc = Math.min((W - 70) / Math.max(1, maxX - minX), (H - 60) / Math.max(1, maxY - minY), 1.6);
+    for (const nd of g.nodes) { nd.x = W / 2 + (nd.x - (minX + maxX) / 2) * sc; nd.y = H / 2 + (nd.y - (minY + maxY) / 2) * sc; }
+  }
+  function vGalaxy() {
+    const g = galaxyGraph(); const W = 360, H = 460; galaxyLayout(g, W, H);
+    const np = g.nodes.filter(x => x.t === 'p').length, nd = g.nodes.filter(x => x.t === 'd').length, nh = g.nodes.filter(x => x.t === 'h').length;
+    let s = `<svg class="galaxy" viewBox="0 0 ${W} ${H}" role="img" aria-label="Constellation de tes pôles, dossiers et intervenants"><defs><filter id="gg" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+    for (const e of g.edges) { const a = g.nodes[g.idx.get(e.a)], b = g.nodes[g.idx.get(e.b)]; const col = e.kind === 'person' ? '#cbbfff' : e.kind === 'link' ? '#5ee1ff' : (a.t === 'p' ? a.c : b.c); s += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-opacity="${e.kind === 'parent' ? 0.45 : 0.6}" stroke-width="${e.kind === 'link' ? 1.3 : 1}"${e.kind === 'link' ? ' stroke-dasharray="4 4"' : ''}/>`; }
+    g.nodes.forEach((x, i) => {
+      const act = x.t === 'p' ? 'map-open' : x.t === 'd' ? 'map-open' : 'person-open'; const id = x.t === 'h' ? x.name : x.id;
+      const lab = x.label.length > 14 ? x.label.slice(0, 13) + '…' : x.label;
+      s += `<g class="gnode g${x.t}" data-act="${act}" data-id="${esc(id)}" style="--d:${Math.min(900, 40 + i * 25)}ms"><circle cx="${x.x.toFixed(1)}" cy="${x.y.toFixed(1)}" r="${x.r + 12}" fill="transparent"/><circle cx="${x.x.toFixed(1)}" cy="${x.y.toFixed(1)}" r="${x.r}" fill="${x.c}" fill-opacity="${x.t === 'h' ? 0.9 : 0.22}" stroke="${x.c}" stroke-width="${x.t === 'p' ? 1.6 : 1.2}"${x.t !== 'h' ? ' filter="url(#gg)"' : ''}/>${x.t === 'p' ? `<g transform="translate(${(x.x - 7).toFixed(1)} ${(x.y - 7).toFixed(1)}) scale(.583)" style="color:#e9edff">${svgI(GLYPHS[x.o.glyph] || GLYPHS.autre, 'width="24" height="24"')}</g>` : ''}<text x="${x.x.toFixed(1)}" y="${(x.y + x.r + 11).toFixed(1)}" text-anchor="middle" class="gl${x.t}">${esc(lab)}</text></g>`;
+    });
+    s += '</svg>';
+    return `<div class="galaxyhead"><h1>Constellation</h1><small>${np} pôles · ${nd} dossiers · ${nh} intervenant${nh > 1 ? 's' : ''}</small></div><div class="galwrap">${s}</div><div class="legend glegend"><span><i class="lp"></i>Pôle</span><span><i class="ld"></i>Dossier</span><span><i class="lh"></i>Intervenant</span><span><i class="ll"></i>Lien entre projets</span></div><p class="small mut ctr">Touche une bulle : pôle et dossier ouvrent leur carte, une personne montre où elle intervient.</p>`;
+  }
+
+  // ---------- Onglet Projets des Notes ----------
+  function projectsList() {
+    const owners = [];
+    for (const x of S.data.dossiers) if (x.status !== 'termine' && (x.kind === 'projet' || (x.branches || []).length || (x.links || []).length || peopleOf(x).length)) owners.push({ ref: 'd:' + x.id, o: x, p: pole(x.poleId) });
+    for (const p of livePoles()) if ((p.branches || []).length || (p.links || []).length || peopleOf(p).length) owners.push({ ref: 'p:' + p.id, o: p, p });
+    let h = `<button class="galcard" data-act="go" data-v="galaxy"><span class="gstars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span><b>Constellation</b><small>Tous tes pôles, dossiers et intervenants, et ce qui les relie</small></span>${icon('chev')}</button>`;
+    h += `<section class="panel"><div class="ph"><h2>Cartes de projet</h2></div>${owners.length ? owners.map(({ ref, o, p }) => `<div class="li tap" data-act="map-open" data-id="${esc(ref)}">${glyphBadge(p)}<div class="t"><b>${esc(o.name)}</b><small>${esc([ref[0] === 'p' ? 'Pôle' : (DKIND[o.kind] || 'Dossier') + ' · ' + (p ? p.name : ''), `${(o.branches || []).length} branche${(o.branches || []).length > 1 ? 's' : ''}`, (o.links || []).length ? `${o.links.length} lien${o.links.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · '))}</small></div>${icon('chev')}</div>`).join('') : '<div class="empty">Crée un projet, ou ouvre la carte d\'un pôle ou d\'un dossier existant.</div>'}</section>`;
+    h += `<button class="btn primary block" data-act="proj-add">${icon('plus')} Nouveau projet</button>`;
+    return h;
+  }
+
+  const VIEWS = { map: vMap, galaxy: vGalaxy, today: vToday, search: vSearch, dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
 
   // ================= Actions =================
   const findOp = id => S.data.ops.find(o => o.id === id);
@@ -2658,7 +2898,7 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     'tab': t => { if (t.dataset.v === 'home') S.zoom = null; closeSheet(); goTab(t.dataset.v); },
     'go': t => go(t.dataset.v),
     'back': () => goBack(),
-    'add': () => { if (S.view === 'notes') { if (S.notesTab === 'sims') editSim(null); else openNote(null); return; } if (S.view === 'sim') { const s = simOf(S.param); if (s) editSimLine(s, null); return; } openQuickAdd(S.view === 'dossier' && dossier(S.param) ? { poleId: dossier(S.param).poleId, dossierId: S.param } : S.view === 'pole' ? { poleId: S.param } : {}); },
+    'add': () => { if (S.view === 'notes') { if (S.notesTab === 'sims') editSim(null); else if (S.notesTab === 'proj') editDossier(null, { kind: 'projet', poleId: S.data.settings.lastPoleId }); else openNote(null); return; } if (S.view === 'sim') { const s = simOf(S.param); if (s) editSimLine(s, null); return; } openQuickAdd(S.view === 'dossier' && dossier(S.param) ? { poleId: dossier(S.param).poleId, dossierId: S.param } : S.view === 'pole' ? { poleId: S.param } : {}); },
     'add-in': t => { closeSheet(); openQuickAdd({ poleId: t.dataset.id, categoryId: t.dataset.cat || null, dossierId: t.dataset.dos || null }); },
     'lock': () => lock(),
     'eye': () => { S.hide = !S.hide; render(); },
@@ -2680,6 +2920,17 @@ body.ro [data-act=dos-add],body.ro [data-act=dos-edit],body.ro [data-act=dos-nex
     'jr-edit': t => { const x = dossier(t.dataset.id); if (x) editJournal(x, (x.journal || []).find(e => e.id === t.dataset.e)); },
     'brief-acts': () => openSheet(`<h2>Actions à faire</h2>${S.data.dossiers.filter(nextDue).map(dossierRow).join('') || '<p class="mut">Rien pour aujourd\'hui.</p>'}`),
     'brief-reps': () => repSheet(),
+    'map-open': t => { closeSheet(); const w = ownerOf(t.dataset.id); if (w) go('map', w.ref); },
+    'map-link': t => linkSheet(t.dataset.id),
+    'map-addlink': t => addLink(t.dataset.id),
+    'map-unlink': t => { const w = ownerOf(S.param); if (w) { w.o.links = (w.o.links || []).filter(l => l !== t.dataset.id); persist(); } closeSheet(); render(); toast('Lien retiré'); },
+    'br-add': t => editBranch(t.dataset.id, null),
+    'br-open': t => branchSheet(t.dataset.id),
+    'br-edit': t => { const f = findBranch(t.dataset.id); if (f) editBranch(f.ref, f.b.id); },
+    'br-note': t => { const f = findBranch(t.dataset.id); if (!f) return; closeSheet(); const isP = f.ref[0] === 'p'; openNote(null, { poleId: isP ? f.o.id : f.o.poleId, dossierId: isP ? null : f.o.id, branchId: f.b.id }); },
+    'ppl-edit': t => editPeople(t.dataset.id),
+    'person-open': t => personSheet(t.dataset.id),
+    'proj-add': () => editDossier(null, { kind: 'projet', poleId: S.data.settings.lastPoleId }),
     'repere-ok': t => { const k = t.dataset.k; if (!S.data.settings.reperesVus.includes(k)) S.data.settings.reperesVus.push(k); persist(); const card = t.closest('.repere'); if (card) card.remove(); if (!t.closest('#sheet')) render(); toast('Repère rangé'); },
     'pole-ops': t => { S.f.pole = t.dataset.id; S.period = 'month'; goTab('ops'); },
     'pole-add': () => editPole(null),
