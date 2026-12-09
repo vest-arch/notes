@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1MIwnCOIF5Jjc5FrfdQ9dTEQHzCP4dRgyA1jWfKtXt8='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uKTl6T4Wbgn8YvVHj9d5+YhQTQmhIqLgNcB7HCeZ5yk='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e1013">
@@ -401,6 +401,53 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.stp i,.tgl,.tgl i{transition:none}}
 .tipline.amt{white-space:normal;overflow-wrap:anywhere}
 .pipc{color:#63d3dc}
+/* ---------- sociétés ---------- */
+.orgp{padding:12px 10px 10px}
+.orgmap{display:block;width:100%;height:auto}
+.orgmap .onode{cursor:pointer}
+.orgmap .onode rect{fill:#0b1029;stroke-width:1.5}
+.orgmap .onode.off{opacity:.45}
+.orgmap .onode:active rect{fill:#141b3a}
+.orgmap .on1{font-size:11.5px;font-weight:620;fill:var(--ink)}
+.orgmap .on2{font-size:9.5px;fill:var(--ink2)}
+.orgmap .on3{font-size:9px;fill:#cbbfff}
+.orgmap .opct rect{fill:#141b3a;stroke:rgba(150,170,255,.35)}
+.orgmap .opct text{font-size:9.5px;font-weight:600;fill:var(--ink)}
+.orgmap .oflow{cursor:pointer}
+.orgmap .oflow rect{fill:#141b3a;stroke:rgba(247,193,90,.55)}
+.orgmap .oflow text{font-size:8.6px;fill:#f8d58f}
+.ocap{margin:6px 4px 0}
+.ecount{flex:0 0 auto;min-width:22px;height:22px;border-radius:11px;padding:0 6px;display:grid;place-items:center;font-size:12px;font-weight:600;color:#1a1300;background:var(--att)}
+.ecount.late{background:var(--out);color:#2a0710}
+.rulec{display:flex;align-items:center;gap:5px;color:#9feaff!important}
+.rulec svg{width:13px;height:13px}
+.repere.rule .rh{margin-bottom:4px}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chiprow .tag{margin:0}
+.chkgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:6px}
+.chkgrid .chk{margin:0}
+.ownbox{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.ownbox summary{cursor:pointer;font-size:13px;color:var(--ink2);padding:4px 0}
+.ownrow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.ownrow span{flex:1;min-width:0;font-size:14px}
+.ownrow .in{flex:0 0 84px;text-align:right}
+/* ---------- échéancier ---------- */
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 12px;padding:2px 14px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--ink2);background:rgba(150,170,255,.06);border:1px solid var(--line2);border-radius:18px;padding:6px 11px}
+.chip i{width:8px;height:8px;border-radius:50%}
+.chip b{font-weight:600;color:var(--ink);font-size:12px}
+.chip.on{color:var(--ink);background:linear-gradient(135deg,rgba(94,225,255,.2),rgba(143,124,255,.2));border-color:rgba(150,170,255,.45)}
+.agk.ech{color:#b8a9ff}
+.li.done .t b{color:var(--ink2);text-decoration:line-through;text-decoration-color:rgba(150,170,255,.4)}
+.donebox{padding:12px 16px}
+.donebox summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.donebox summary::-webkit-details-marker{display:none}
+.donebox summary small{color:var(--ink2);margin-right:auto}
+.donebox summary svg{width:18px;height:18px;color:var(--ink3);transition:transform .2s}
+.donebox[open] summary svg{transform:rotate(90deg)}
+.donebox[open] summary{margin-bottom:6px}
+body.ro [data-act=ent-add],body.ro [data-act=ent-edit],body.ro [data-act=flow-add],body.ro [data-act=flow-edit],body.ro [data-act=ech-add],body.ro [data-act=ech-done]{display:none!important}
 
 </style>
 </head>
@@ -411,7 +458,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
 <script>'use strict';
 (() => {
   // ================= Constantes =================
-  const APP_VERSION = '2.8';
+  const APP_VERSION = '2.9';
   const DB_NAME = 'carnet';
   const STORE = 'kv';
   const DEMO = false; /*__DEMO_FLAG__*/
@@ -433,8 +480,8 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
   const KIND_LABEL = { in: 'Entrées', out: 'Charges', move: 'Mouvements neutres' };
   const STATUS_LABEL = { active: 'Actif', projet: 'En projet', archive: 'Archivé' };
   const STOP = new Set(['les', 'des', 'pour', 'avec', 'sur', 'une', 'aux', 'par', 'dans', 'frais', 'paiement', 'virement', 'prelevement', 'prlv', 'vir', 'carte', 'achat', 'facture', 'sepa', 'recu', 'emis', 'du', 'de', 'la', 'le', 'et', 'en']);
-  const TABS = ['home', 'ops', 'att', 'notes', 'assets'];
-  const TITLES = { map: '', galaxy: '', today: "Aujourd'hui", search: 'Recherche', dossier: '', home: 'Carnet', ops: 'Flux', att: 'Flux', notes: 'Notes', sim: 'Simulation', assets: 'Patrimoine', menu: 'Outils et réglages', pole: 'Pôle', poles: 'Pôles', recurring: 'Récurrents', import: 'Importer', rules: 'Règles de classement', cats: 'Catégories', settings: 'Sécurité et sauvegarde' };
+  const TABS = ['home', 'ops', 'att', 'fc', 'notes', 'assets'];
+  const TITLES = { societes: 'Sociétés', echeances: 'Échéancier', fc: 'Flux', map: '', galaxy: '', today: "Aujourd'hui", search: 'Recherche', dossier: '', home: 'Carnet', ops: 'Flux', att: 'Flux', notes: 'Notes', sim: 'Simulation', assets: 'Patrimoine', menu: 'Outils et réglages', pole: 'Pôle', poles: 'Pôles', recurring: 'Récurrents', import: 'Importer', rules: 'Règles de classement', cats: 'Catégories', settings: 'Sécurité et sauvegarde' };
 
   // ================= Utilitaires =================
   const $ = (s, r = document) => r.querySelector(s);
@@ -492,6 +539,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     map: '<circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="6" r="2"/><circle cx="19.5" cy="6" r="2"/><circle cx="4.5" cy="18" r="2"/><circle cx="19.5" cy="18" r="2"/><path d="M6.3 7l3.6 3.4M17.7 7l-3.6 3.4M6.3 17l3.6-3.4M17.7 17l-3.6-3.4"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    org: '<rect x="8.5" y="3" width="7" height="5" rx="1.6"/><rect x="2.5" y="16" width="7" height="5" rx="1.6"/><rect x="14.5" y="16" width="7" height="5" rx="1.6"/><path d="M12 8v4M6 16v-2.5h12V16"/>',
     flag: '<path d="M5 21V4h11l-1.6 4L16 12H5"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.4"/>',
     bksp: '<path d="M21 5H8.5L3 12l5.5 7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>',
@@ -587,18 +635,23 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
       categories: DEFAULT_CATEGORIES.map(([name, kind]) => ({ id: uid(), name, kind })),
       assetTypes: DEFAULT_ASSET_TYPES.map(name => ({ id: uid(), name })),
       ops: [], attendus: [], soldes: [], rules: [], recurring: [], assets: [], debts: [], fiches: [],
-      notebooks: ['Appels', 'Idées', 'En vrac'].map(name => ({ id: uid(), name })), notes: [], sims: [], dossiers: [], reperes: []
+      notebooks: ['Appels', 'Idées', 'En vrac'].map(name => ({ id: uid(), name })), notes: [], sims: [], dossiers: [], reperes: [], entities: [], flows: [], echeances: []
     };
   }
   function normalize(d) {
     const e = emptyData();
     d = d && typeof d === 'object' ? d : e;
     d.settings = Object.assign({}, e.settings, d.settings || {});
-    for (const k of ['poles', 'categories', 'assetTypes', 'ops', 'attendus', 'soldes', 'rules', 'recurring', 'assets', 'debts', 'fiches', 'notebooks', 'notes', 'sims', 'dossiers', 'reperes']) if (!Array.isArray(d[k])) d[k] = e[k];
+    for (const k of ['poles', 'categories', 'assetTypes', 'ops', 'attendus', 'soldes', 'rules', 'recurring', 'assets', 'debts', 'fiches', 'notebooks', 'notes', 'sims', 'dossiers', 'reperes', 'entities', 'flows', 'echeances']) if (!Array.isArray(d[k])) d[k] = e[k];
     if (!Array.isArray(d.settings.reperesVus)) d.settings.reperesVus = [];
     d.dossiers = d.dossiers.filter(x => x && x.id && x.name);
     for (const o of d.poles.concat(d.dossiers)) for (const k of ['branches', 'links', 'people']) if (!Array.isArray(o[k])) o[k] = [];
     for (const x of d.dossiers) { if (!Array.isArray(x.journal)) x.journal = []; if (!['client', 'activite', 'participation', 'projet', 'autre'].includes(x.kind)) x.kind = 'autre'; if (!['actif', 'idee', 'termine'].includes(x.status)) x.status = 'actif'; if (!['contact', 'montage', 'banque', 'accord', 'offre', 'signature', 'encaisse', 'perdu'].includes(x.stage)) x.stage = ''; if (!(x.comm > 0)) x.comm = null; if (!/^\d{4}-\d{2}$/.test(x.commDate || '')) x.commDate = ''; }
+    d.entities = d.entities.filter(x => x && x.id && x.name);
+    for (const x of d.entities) { for (const k of ['poleIds', 'owners', 'biens', 'rules']) if (!Array.isArray(x[k])) x[k] = []; if (!['perso', 'personne', 'ei', 'societe', 'indivision'].includes(x.kind)) x.kind = 'societe'; if (!['actif', 'projet', 'ferme'].includes(x.status)) x.status = 'actif'; }
+    d.flows = d.flows.filter(f => f && f.id && f.from && f.to && f.label);
+    d.echeances = d.echeances.filter(x => x && x.id && x.title);
+    for (const x of d.echeances) { if (!['open', 'done'].includes(x.status)) x.status = 'open'; if (!['fiscal', 'social', 'juridique', 'admin', 'banque', 'autre'].includes(x.kind)) x.kind = 'admin'; if (!['', 'mensuel', 'annuel'].includes(x.recur || '')) x.recur = ''; x.date = x.date || ''; }
     if (!d.notebooks.length) d.notebooks = e.notebooks;
     for (const n of d.notes) { if (!Array.isArray(n.items)) n.items = []; n.title = n.title || ''; n.body = n.body || ''; }
     d.notes = d.notes.filter(n => n.title.trim() || n.body.trim() || n.items.length);
@@ -1045,7 +1098,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     $('#eye').innerHTML = icon(S.hide ? 'eyeoff' : 'eye');
     document.body.classList.toggle('hide-amt', S.hide);
     document.body.classList.toggle('ro', !!S.ro);
-    const tabOf = v => (v === 'att' ? 'ops' : v);
+    const tabOf = v => (v === 'att' || v === 'fc' ? 'ops' : v);
     const tab = TABS.includes(S.view) ? tabOf(S.view) : (S.stack[0] && TABS.includes(S.stack[0].view) ? tabOf(S.stack[0].view) : '');
     $$('nav.tabs [data-act=tab]').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
     main.dataset.v = S.view;
@@ -1194,7 +1247,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi"><span>Net</span><b class="amt ${cls(st.net)}">${eur0(st.net, true)}</b></div><div class="kpi"><span>À recevoir</span><b class="amt pos">${plus0(st.recv)}</b></div><div class="kpi"><span>À payer</span><b class="amt neg">${minus0(-st.pay)}</b></div><div class="kpi tap" data-act="solde-add" data-id="${esc(p.id)}"><span>Solde</span><b class="amt">${st.hasSolde ? eur0(st.solde) : '—'}</b></div></div>`;
     h += `<div class="note" style="display:flex;justify-content:space-between;gap:10px"><span>Net + attendus</span><b class="amt ${cls(st.proj)}" style="color:inherit">${eur(st.proj, true)}</b></div>`;
     h += `<div class="actrow"><button class="btn" data-act="add-in" data-id="${esc(p.id)}">${icon('plus')} Opération</button><button class="btn" data-act="att-add" data-id="${esc(p.id)}">${icon('att')} Attendu</button></div>`;
-    h += repBlock(reperesFor(p.id)) + holdingPanel(p) + pipePanel(p) + dossiersPanel(p) + fcPanel(p.id);
+    h += repBlock(reperesFor(p.id)) + echPanel(p) + holdingPanel(p) + pipePanel(p) + dossiersPanel(p) + fcPanel(p.id);
     h += `<button class="btn block mapbtn" data-act="map-open" data-id="p:${esc(p.id)}">${icon('map')} Carte du pôle<small>branches, liens, intervenants</small></button>`;
     const cats = catBreakdown(p.id);
     h += `<section class="panel"><div class="ph"><h2>Par catégorie</h2><small>${esc(periodLabel())}</small></div>`;
@@ -1235,7 +1288,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
   }
 
   // ---------- Flux (opérations) ----------
-  const fluxSeg = () => `<div class="seg wide"><button data-act="tab" data-v="ops" class="${S.view === 'ops' ? 'on' : ''}">Réalisé</button><button data-act="tab" data-v="att" class="${S.view === 'att' ? 'on' : ''}">Attendus (${S.data.attendus.filter(a => a.status === 'open').length})</button></div>`;
+  const fluxSeg = () => `<div class="seg wide"><button data-act="tab" data-v="ops" class="${S.view === 'ops' ? 'on' : ''}">Réalisé</button><button data-act="tab" data-v="att" class="${S.view === 'att' ? 'on' : ''}">Attendus (${S.data.attendus.filter(a => a.status === 'open').length})</button><button data-act="tab" data-v="fc" class="${S.view === 'fc' ? 'on' : ''}">À venir</button></div>`;
   function vOps() {
     const d = S.data; let h = fluxSeg();
     const pend = d.ops.filter(o => o.pending).sort((a, b) => a.date.localeCompare(b.date));
@@ -1371,7 +1424,8 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
   function vAssets() {
     const d = S.data; const st = stats(null);
     const missing = d.assets.filter(a => a.value == null).length + d.debts.filter(x => x.balance == null).length;
-    let h = `<section class="panel"><span class="mut small">Patrimoine net</span><div class="big grad amt">${eur0(st.worth)}</div><div class="kpis" style="margin:12px 0 0"><div class="kpi"><span>Trésorerie</span><b class="amt">${eur0(st.solde)}</b></div><div class="kpi"><span>Actifs</span><b class="amt">${eur0(st.assets)}</b></div><div class="kpi"><span>Dettes</span><b class="amt ${st.debts ? 'neg' : ''}">${st.debts ? '−' : ''}${eur0(st.debts)}</b></div></div>${missing ? `<em class="hint">${missing} montant${missing > 1 ? 's' : ''} à compléter</em>` : ''}</section>`;
+    let h = `<button class="btn block mapbtn" data-act="go" data-v="societes">${icon('org')} Carte des sociétés<small>${d.entities.length ? `${d.entities.filter(e => e.kind !== 'personne').length} structures` : 'à dessiner'}</small></button>`;
+    h += `<section class="panel"><span class="mut small">Patrimoine net</span><div class="big grad amt">${eur0(st.worth)}</div><div class="kpis" style="margin:12px 0 0"><div class="kpi"><span>Trésorerie</span><b class="amt">${eur0(st.solde)}</b></div><div class="kpi"><span>Actifs</span><b class="amt">${eur0(st.assets)}</b></div><div class="kpi"><span>Dettes</span><b class="amt ${st.debts ? 'neg' : ''}">${st.debts ? '−' : ''}${eur0(st.debts)}</b></div></div>${missing ? `<em class="hint">${missing} montant${missing > 1 ? 's' : ''} à compléter</em>` : ''}</section>`;
     const ps = d.poles.filter(p => p.status !== 'archive');
     const rows = ps.map(p => { const s2 = stats(p.id); return { p, s2 }; }).filter(x => x.s2.solde || x.s2.assets || x.s2.debts);
     if (rows.length) {
@@ -1624,6 +1678,8 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
   function vMenu() {
     const d = S.data;
     const items = [
+      ['societes', 'Sociétés', `${d.entities.filter(e => e.kind !== 'personne').length} structure(s), ${d.flows.length} flux`],
+      ['echeances', 'Échéancier', `${echOpen().length} à venir`],
       ['poles', 'Pôles', `${livePoles().length} actifs ou en projet`],
       ['import', 'Importer', 'Fiche Claude, relevé CSV, sauvegarde'],
       ['recurring', 'Récurrents', `${d.recurring.filter(r => r.active).length} modèle(s) mensuels`],
@@ -1805,7 +1861,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
 
   // Fichier Carnet : départ ou fiche (mensuelle / hebdomadaire)
   function importCarnet(obj, d) {
-    const n = { poles: 0, categories: 0, rules: 0, recurring: 0, assets: 0, debts: 0, attendus: 0, soldes: 0, ops: 0, skipped: 0, fiches: [], dossiers: 0, journal: 0, assigned: 0, reperes: 0 };
+    const n = { poles: 0, categories: 0, rules: 0, recurring: 0, assets: 0, debts: 0, attendus: 0, soldes: 0, ops: 0, skipped: 0, fiches: [], dossiers: 0, journal: 0, assigned: 0, reperes: 0, entities: 0, flows: 0, echeances: 0, updated: 0 };
     d.dossiers = d.dossiers || []; d.reperes = d.reperes || [];
     const cents = x => (x == null || x === '' || Number.isNaN(Number(x)) ? null : Math.round(Number(x) * 100));
     const ensurePole = ref => { if (!ref) return null; let p = findPole(ref, d); if (!p) { p = { id: uid(), name: String(ref), code: '', color: COLORS[d.poles.length % COLORS.length], glyph: 'autre', source: 'fiche', status: 'active', note: '' }; d.poles.push(p); n.poles++; } return p.id; };
@@ -1883,6 +1939,42 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
       d.attendus.push(mkAtt(x, pid, 'fiche')); n.attendus++;
     }
     for (const s of obj.soldes || []) { if (!s || !/^\d{4}-\d{2}$/.test(s.month || '')) continue; const pid = ensurePole(s.pole); const ex = d.soldes.find(y => y.poleId === pid && y.month === s.month); if (ex) ex.amount = cents(s.amount) || 0; else d.soldes.push({ id: uid(), poleId: pid, month: s.month, amount: cents(s.amount) || 0, src: 'fiche', note: '' }); n.soldes++; }
+    // Structures, flux entre elles, échéances (mises à jour sans doublon)
+    const entByKey = k => { const r = norm(k); return r ? d.entities.find(y => (y.key && norm(y.key) === r) || norm(y.name) === r) || null : null; };
+    const ents = (obj.entities || []).filter(x => x && x.name);
+    const snap = o => JSON.stringify(o), before = new Map();
+    for (const y of d.entities.concat(d.flows, d.echeances)) before.set(y.id, snap(y));
+    for (const x of ents) {
+      let e = entByKey(x.key || x.name) || entByKey(x.name);
+      if (!e) { e = { id: uid(), key: '', name: String(x.name), kind: 'societe', forme: '', status: 'actif', regime: '', poleIds: [], owners: [], biens: [], rules: [], note: '', private: false }; d.entities.push(e); n.entities++; }
+      e.name = String(x.name); if (x.key) e.key = String(x.key);
+      if (EKIND[x.kind]) e.kind = x.kind; if (x.forme != null && EFORMES.includes(x.forme)) e.forme = x.forme; if (ESTATUS[x.status]) e.status = x.status;
+      for (const k of ['regime', 'note']) if (x[k] != null) e[k] = String(x[k]);
+      if (x.private != null) e.private = !!x.private;
+      if (Array.isArray(x.poles)) e.poleIds = [...new Set(x.poles.map(c => ensurePole(c)).filter(Boolean))];
+      if (Array.isArray(x.biens)) e.biens = x.biens.map(String);
+      if (Array.isArray(x.rules)) for (const r of x.rules) if (r && r.title && r.text) { const ex = e.rules.find(y => norm(y.title) === norm(r.title)); if (ex) ex.text = String(r.text); else e.rules.push({ title: String(r.title), text: String(r.text) }); }
+    }
+    for (const x of ents) if (Array.isArray(x.owners)) { const e = entByKey(x.key || x.name); if (e) e.owners = x.owners.map(o => { const w = o && entByKey(o.key || o.name || ''); return w && w.id !== e.id ? { e: w.id, pct: clampPct(o.pct) } : null; }).filter(Boolean); }
+    for (const f of obj.flows || []) {
+      const a = f && entByKey(f.from || ''), b = f && entByKey(f.to || ''); if (!a || !b || a === b || !f.label) continue;
+      let fl = d.flows.find(y => y.from === a.id && y.to === b.id && norm(y.label) === norm(f.label));
+      if (!fl) { fl = { id: uid(), from: a.id, to: b.id, label: String(f.label), note: '', rule: null, private: false }; d.flows.push(fl); n.flows++; }
+      if (f.note != null) fl.note = String(f.note); if (f.rule && f.rule.title && f.rule.text) fl.rule = { title: String(f.rule.title), text: String(f.rule.text) }; if (f.private != null) fl.private = !!f.private;
+    }
+    for (const x of obj.echeances || []) {
+      if (!x || !x.title) continue;
+      const e = x.entity ? entByKey(x.entity) : null, key = String(x.key || '');
+      let ec = key ? d.echeances.find(y => y.key === key) : d.echeances.find(y => norm(y.title) === norm(x.title) && (y.entityId || null) === (e ? e.id : null));
+      if (ec && ec.status === 'done' && !x.done) continue; // déjà faite : la fiche ne la rouvre pas
+      if (!ec) { ec = { id: uid(), key, entityId: null, title: '', date: '', kind: 'admin', status: 'open', doneAt: null, recur: '', note: '', private: false, src: 'fiche' }; d.echeances.push(ec); n.echeances++; }
+      ec.title = String(x.title); if (e) ec.entityId = e.id;
+      if (x.date !== undefined) ec.date = parseDate(x.date || '') || '';
+      if (ECH_KIND[x.kind]) ec.kind = x.kind; if (x.recur !== undefined) ec.recur = ['mensuel', 'annuel'].includes(x.recur) ? x.recur : '';
+      if (x.note != null) ec.note = String(x.note); if (x.private != null) ec.private = !!x.private;
+      if (x.done) { ec.status = 'done'; ec.doneAt = ec.doneAt || todayISO(); }
+    }
+    for (const y of d.entities.concat(d.flows, d.echeances)) if (before.has(y.id) && before.get(y.id) !== snap(y)) n.updated++;
     // Fiches : remplacent la période pour chaque pôle
     for (const f of obj.fiches || []) {
       if (!f || !f.pole || !/^\d{4}-\d{2}$/.test(f.period || '')) continue;
@@ -1947,7 +2039,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     const pn = id => (clone.poles.find(p => p.id === id) || {}).name || '?';
     let body = '';
     for (const f of n.fiches) body += `<div class="li"><div class="t"><b>${esc(pn(f.pid))} · ${esc(monthLabel(f.per))}</b><small class="wrap">${f.lines} ligne(s)${f.before ? `, remplace ${f.before}` : ''}${f.nAtt != null ? `, ${f.nAtt} attendu(s)` : ''}${f.sol != null ? `, solde ${esc(eur0(f.sol))}` : ''}${f.nActifs ? `, ${f.nActifs} actif(s)` : ''}${f.nDettes ? `, ${f.nDettes} dette(s)` : ''}${f.manual ? `. ${f.manual} saisie(s) manuelle(s) gardée(s) sur ce mois` : ''}</small></div></div>`;
-    const parts = [['poles', 'pôle(s)'], ['dossiers', 'dossier(s)'], ['journal', 'entrée(s) de journal'], ['assigned', 'ligne(s) rangée(s) dans un dossier'], ['reperes', 'repère(s)'], ['assets', 'actif(s)'], ['debts', 'dette(s)'], ['attendus', 'attendu(s)'], ['soldes', 'solde(s)'], ['ops', 'opération(s) à valider'], ['recurring', 'récurrent(s)'], ['rules', 'règle(s)'], ['categories', 'catégorie(s)']].filter(([k]) => n[k]).map(([k, l]) => `<div class="li"><div class="t"><b>${n[k]} ${l}</b></div></div>`).join('');
+    const parts = [['entities', 'structure(s)'], ['flows', 'flux entre structures'], ['echeances', 'échéance(s)'], ['updated', 'élément(s) mis à jour'], ['poles', 'pôle(s)'], ['dossiers', 'dossier(s)'], ['journal', 'entrée(s) de journal'], ['assigned', 'ligne(s) rangée(s) dans un dossier'], ['reperes', 'repère(s)'], ['assets', 'actif(s)'], ['debts', 'dette(s)'], ['attendus', 'attendu(s)'], ['soldes', 'solde(s)'], ['ops', 'opération(s) à valider'], ['recurring', 'récurrent(s)'], ['rules', 'règle(s)'], ['categories', 'catégorie(s)']].filter(([k]) => n[k]).map(([k, l]) => `<div class="li"><div class="t"><b>${n[k]} ${l}</b></div></div>`).join('');
     body += parts;
     S.pendingImport = clone;
     openSheet(`<h2>${obj.type === 'depart' ? 'Fichier de départ' : 'Fiche'} : ${esc(file.name)}</h2>${obj.note ? `<div class="note">${esc(obj.note)}</div>` : ''}<div>${body || '<p class="mut">Rien de nouveau dans ce fichier.</p>'}</div>${n.skipped ? `<p class="small mut">${n.skipped} opération(s) déjà présente(s), ignorée(s).</p>` : ''}<div class="actions"><button class="btn" data-act="sheet-close">Annuler</button><button class="btn primary" data-act="json-go" ${body ? '' : 'disabled'}>Mettre à jour</button></div><p class="small mut" style="margin-top:12px">Supprime ce fichier du téléphone ensuite : il n'est pas chiffré.</p>`);
@@ -2633,6 +2725,8 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     if (soon.length) parts.push(`<button class="bseg" data-act="tab" data-v="att"><span class="amt pos">${plus0(sum(soon.map(a => a.amount)))}</span> attendus sous 7 jours</button>`);
     if (pay) { const dd = Math.round((new Date(pay.date + 'T00:00') - new Date(today + 'T00:00')) / 864e5); parts.push(`<button class="bseg" data-act="att-edit" data-id="${esc(pay.id)}">${esc(shortLabel(pay.label))} ${dd <= 0 ? "aujourd'hui" : dd === 1 ? 'demain' : `dans ${dd} jours`}</button>`); }
     if (late) parts.push(`<button class="bseg late" data-act="tab" data-v="att">${late} en retard</button>`);
+    const ech = S.data.echeances.filter(x => x.status === 'open' && x.date && x.date <= addDaysISO(today, 14)), echLate = ech.filter(x => x.date < today).length;
+    if (ech.length) parts.push(`<button class="bseg${echLate ? ' late' : ''}" data-act="go" data-v="echeances">${icon('cal')}${ech.length} échéance${ech.length > 1 ? 's' : ''}${echLate ? `, ${echLate} en retard` : ' sous 15 jours'}</button>`);
     if (nRep) parts.push(`<button class="bseg rep" data-act="brief-reps">${icon('info')}${nRep} repère${nRep > 1 ? 's' : ''}</button>`);
     return `<div class="brief"><button class="bseg today" data-act="go" data-v="today">${icon('cal')}Aujourd'hui</button>${parts.join('')}</div>`;
   }
@@ -2682,6 +2776,10 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     data.notes = data.notes.filter(n => !n.private && !priv.has(n.dossierId));
     for (const k of ['ops', 'attendus', 'sims']) for (const o of data[k]) if (priv.has(o.dossierId)) o.dossierId = null;
     data.reperes = data.reperes.filter(r => !priv.has(r.dossierId));
+    const privE = new Set(data.entities.filter(e => e.private).map(e => e.id));
+    data.entities = data.entities.filter(e => !e.private); for (const e of data.entities) e.owners = (e.owners || []).filter(o => !privE.has(o.e));
+    data.flows = data.flows.filter(f => !f.private && !privE.has(f.from) && !privE.has(f.to));
+    data.echeances = data.echeances.filter(x => !x.private && !privE.has(x.entityId));
     return data;
   }
 
@@ -2692,6 +2790,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     const today = todayISO(); const items = [];
     for (const a of S.data.attendus) if (a.status === 'open' && a.date) items.push({ k: 'att', date: a.date, a });
     for (const x of S.data.dossiers) if (x.status !== 'termine' && x.next && x.next.text) items.push({ k: 'act', date: x.next.date || '', x });
+    for (const x of S.data.echeances) if (x.status === 'open') items.push({ k: 'ech', date: x.date || '', x });
     for (const n of S.data.notes) {
       if (noteEmpty(n) || !n.when) continue;
       const left = (n.items || []).filter(i => !i.done).length;
@@ -2702,6 +2801,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
   function agendaRow(it) {
     const today = todayISO(); const late = it.date && it.date < today;
     const dlab = !it.date ? '—' : it.date === today ? "auj." : it.date <= addDaysISO(today, 6) && !late ? dWeek(it.date) : dShort(it.date);
+    if (it.k === 'ech') return echRow(it.x, true, dlab);
     if (it.k === 'att') {
       const a = it.a; const x = dossier(a.dossierId);
       return `<div class="li agi"><span class="agd${late ? ' late' : ''}">${esc(dlab)}</span><span class="agk att">${icon('att')}</span><div class="t tap" data-act="att-edit" data-id="${esc(a.id)}"><b class="two">${esc(a.label)}</b><small>${esc([poleName(a.poleId), x ? x.name : ''].filter(Boolean).join(' · '))}</small></div><div class="r"><div class="amt ${a.amount ? (a.amount > 0 ? 'pos' : 'neg') : 'mut'}">${a.amount ? eur0(a.amount, true) : '?'}</div></div><button class="ib ok" data-act="att-done" data-id="${esc(a.id)}" aria-label="${a.amount >= 0 ? 'Marquer comme reçu' : 'Marquer comme payé'}">${icon('check')}</button></div>`;
@@ -2751,6 +2851,8 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     const ppl = [...allPeople().values()].filter(pe => norm(pe.name).includes(q));
     const h = sec('Personnes', ppl, pe => `<div class="li tap" data-act="person-open" data-id="${esc(pe.name)}"><span class="nico">${icon('perso')}</span><div class="t"><b>${esc(pe.name)}</b><small>${pe.refs.size} projet${pe.refs.size > 1 ? 's' : ''} ou pôle${pe.refs.size > 1 ? 's' : ''}</small></div></div>`, 10) + sec('Pôles', ps, p => `<div class="li tap" data-act="pole-open" data-id="${esc(p.id)}">${glyphBadge(p)}<div class="t"><b>${esc(p.name)}</b>${p.note ? `<small>${esc(p.note)}</small>` : ''}</div></div>`, 10)
       + sec('Dossiers', ds, dossierRow, 15)
+      + sec('Structures', S.data.entities.filter(e => has(e.name, e.note, e.regime, (e.biens || []).join(' '))), e => `<div class="li tap" data-act="ent-open" data-id="${esc(e.id)}"><span class="dot" style="background:${entColor(e)}"></span><div class="t"><b>${esc(e.name)}</b><small>${esc(entSub(e) || EKIND[e.kind])}</small></div></div>`, 10)
+      + sec('Échéances', S.data.echeances.filter(x => has(x.title, x.note)).sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || echSort(a, b)), x => echRow(x), 15)
       + sec('Journal', jr, ({ x, e }) => `<div class="li tap jr" data-act="dos-open" data-id="${esc(x.id)}"><span class="jdate">${esc(dateLabel(e.date, true))}</span><div class="t"><b>${esc(x.name)}</b><span class="jtext note-prev">${esc(e.text)}</span></div></div>`, 15)
       + sec('Notes', notes, noteRow, 15)
       + sec('Attendus', atts, a => attRow(a), 15)
@@ -3194,12 +3296,12 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     return `<div class="li${e.act ? ' tap' : ''}"${e.act ? ` data-act="${e.act}" data-id="${esc(e.id)}"` : ''}>${e.col ? `<span class="dot" style="background:${e.col}"></span>` : ''}<div class="t"><b>${esc(e.name)}</b><small>${esc(sub)}</small><div class="cbar st">${bar}</div></div><div class="r"><div class="amt ${cls(e.net)}">${eur0(e.net, true)}</div></div></div>`;
   }
   // Panneau « Flux » : passé (réalisé) ou à venir (prévisionnel)
-  function fcPanel(pid) {
-    const mode = S.fluxMode || 'next';
+  function fcPanel(pid, inFlux) {
+    const mode = inFlux ? 'next' : S.fluxMode || 'next';
     const seg = `<div class="seg mini"><button data-act="flux-mode" data-v="past" class="${mode === 'past' ? 'on' : ''}">Passé</button><button data-act="flux-mode" data-v="next" class="${mode === 'next' ? 'on' : ''}">À venir</button></div>`;
     if (mode === 'past') return `<section class="panel"><div class="ph"><h2>Flux sur 12 mois</h2>${seg}</div>${fluxChart(pid)}</section>`;
     const f = S.fcFactor || 1, fc = forecast(pid, f);
-    let h = `<section class="panel fcp"><div class="ph"><h2>Prévisionnel 12 mois</h2>${seg}</div>`;
+    let h = `<section class="panel fcp"><div class="ph"><h2>Prévisionnel 12 mois</h2>${inFlux ? '' : seg}</div>`;
     h += `<div class="seg wide sm"><button data-act="fc-factor" data-v="0.8" class="${f === 0.8 ? 'on' : ''}">Prudent</button><button data-act="fc-factor" data-v="1" class="${f === 1 ? 'on' : ''}">Base</button><button data-act="fc-factor" data-v="1.2" class="${f === 1.2 ? 'on' : ''}">Optimiste</button></div>`;
     if (!fc.items.length) return h + `<div class="empty">Rien de prévu sur les 12 prochains mois. Ajoute des récurrents ou des attendus datés, donne une commission à tes dossiers clients, ou intègre une simulation.</div></section>`;
     h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(fc.inn)}</b></div><div class="kpi"><span>Sorties</span><b class="amt neg">${minus0(-fc.out)}</b></div><div class="kpi"><span>Net</span><b class="amt ${cls(fc.net)}">${eur0(fc.net, true)}</b></div></div>`;
@@ -3220,7 +3322,306 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     return h + '</section>';
   }
 
-  const VIEWS = { map: vMap, galaxy: vGalaxy, today: vToday, search: vSearch, dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
+  // ================= Sociétés : qui détient quoi, l'argent qui circule, les règles =================
+  const EKIND = { perso: 'Toi', personne: 'Associé ou proche', ei: 'Entreprise individuelle', societe: 'Société', indivision: 'Indivision' };
+  const EFORMES = ['', 'EI', 'SAS', 'SASU', 'SARL', 'EURL', 'SCI', 'Indivision'];
+  const ESTATUS = { actif: 'Active', projet: 'En projet', ferme: 'Fermée' };
+  const entity = id => (id ? S.data.entities.find(e => e.id === id) || null : null);
+  const isPerson = e => !!e && (e.kind === 'perso' || e.kind === 'personne');
+  const clampPct = v => (v == null || v === '' || Number.isNaN(Number(String(v).replace(',', '.'))) ? null : Math.max(0, Math.min(100, Number(String(v).replace(',', '.')))));
+  function entColor(e) { if (!e) return '#5f6893'; if (e.kind === 'personne') return '#8e97bd'; const p = pole((e.poleIds || [])[0]); return p ? safeColor(p.color) : '#8f7cff'; }
+  const entSub = e => [e.forme || (e.kind === 'societe' ? '' : EKIND[e.kind]), e.regime].filter(Boolean).join(' · ');
+  const childrenOf = id => S.data.entities.filter(e => (e.owners || []).some(o => o.e === id));
+  const ownerPct = (e, oid) => { const o = (e.owners || []).find(y => y.e === oid); return o ? o.pct : null; };
+  const pctLab = v => (v == null ? 'part ?' : fmtPct(v));
+  const coOwners = e => (e.owners || []).map(o => ({ w: entity(o.e), pct: o.pct })).filter(o => o.w && o.w.kind === 'personne');
+  function descendants(id, acc) { acc = acc || new Set(); for (const c of childrenOf(id)) if (!acc.has(c.id)) { acc.add(c.id); descendants(c.id, acc); } return acc; }
+  const flowsOf = id => S.data.flows.filter(f => f.from === id || f.to === id);
+  function rulesOf(e) {
+    const out = (e.rules || []).map(r => ({ title: r.title, text: r.text }));
+    for (const f of flowsOf(e.id)) if (f.rule && !out.some(r => norm(r.title) === norm(f.rule.title))) out.push(f.rule);
+    return out;
+  }
+  const ruleCards = list => list.map(r => `<div class="repere rule"><div class="rh">${icon('info')}<b>${esc(r.title)}</b></div><p>${esc(r.text)}</p></div>`).join('');
+
+  // ---------- Carte : un étage par niveau de détention ----------
+  function orgLayout(rowH) {
+    const es = S.data.entities.filter(e => e.kind !== 'personne');
+    const lvl = new Map(), busy = new Set();
+    const L = e => {
+      if (lvl.has(e.id)) return lvl.get(e.id);
+      if (busy.has(e.id)) return 1; busy.add(e.id);
+      const os = (e.owners || []).map(o => entity(o.e)).filter(w => w && w.kind !== 'personne');
+      const v = os.length ? 1 + Math.max(...os.map(L)) : e.kind === 'perso' ? 0 : 1;
+      lvl.set(e.id, v); return v;
+    };
+    es.forEach(L);
+    const rows = []; for (const e of es) { const v = lvl.get(e.id); (rows[v] = rows[v] || []).push(e); }
+    const rr = rows.filter(Boolean);
+    const W = 340, gap = 8, h = 58, pos = new Map(); rowH = rowH || 100;
+    rr.forEach((r, i) => {
+      const bc = e => { const xs = (e.owners || []).map(o => pos.get(o.e)).filter(Boolean).map(p => p.cx); return xs.length ? sum(xs) / xs.length : W / 2; };
+      r.sort((a, b) => (b.kind === 'perso') - (a.kind === 'perso') || bc(a) - bc(b) || a.name.localeCompare(b.name));
+      const n = r.length, w = Math.min(112, (W - gap * (n + 1)) / n), x0 = (W - (n * w + (n - 1) * gap)) / 2;
+      r.forEach((e, j) => { const x = x0 + j * (w + gap), y = 12 + i * rowH; pos.set(e.id, { x, y, w, h, cx: x + w / 2, cy: y + h / 2 }); });
+    });
+    return { pos, H: rr.length ? 12 + (rr.length - 1) * rowH + h + 14 : 60 };
+  }
+  function clipBox(p, dx, dy) { const hw = p.w / 2 + 2, hh = p.h / 2 + 2, t = Math.min(dx ? hw / Math.abs(dx) : 1e9, dy ? hh / Math.abs(dy) : 1e9); return [p.cx + dx * t, p.cy + dy * t]; }
+  function orgSvg(mode) {
+    const { pos, H } = orgLayout(mode === 'flux' ? 150 : 100), W = 340, today = todayISO(), d30 = addDaysISO(today, 30); let labels = '';
+    let s = `<svg class="orgmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode === 'flux' ? 'Flux d\'argent entre tes structures' : 'Qui détient quoi'}"><defs><marker id="oarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7c15a"/></marker></defs>`;
+    // Détention : trait de l'associé vers la structure détenue
+    for (const e of S.data.entities) {
+      const b = pos.get(e.id); if (!b) continue;
+      for (const o of e.owners || []) {
+        const a = pos.get(o.e); if (!a) continue;
+        const y1 = a.y + a.h, y2 = b.y, my = (y1 + y2) / 2, dash = e.status === 'projet' ? ' stroke-dasharray="4 4"' : '';
+        s += `<path d="M${a.cx.toFixed(1)} ${y1} C${a.cx.toFixed(1)} ${my} ${b.cx.toFixed(1)} ${my} ${b.cx.toFixed(1)} ${y2}" fill="none" stroke="${mode === 'flux' ? 'rgba(150,170,255,.16)' : 'rgba(150,170,255,.45)'}" stroke-width="1.6"${dash}/>`;
+        if (mode !== 'flux') {
+          const t = 0.72, u = 1 - t, px = u * u * u * a.cx + 3 * u * u * t * a.cx + 3 * u * t * t * b.cx + t * t * t * b.cx, py = u * u * u * y1 + 3 * u * u * t * my + 3 * u * t * t * my + t * t * t * y2;
+          const lab = pctLab(o.pct), lw = lab.length * 5.6 + 12;
+          s += `<g class="opct"><rect x="${(px - lw / 2).toFixed(1)}" y="${(py - 8).toFixed(1)}" width="${lw.toFixed(1)}" height="16" rx="8"/><text x="${px.toFixed(1)}" y="${(py + 3.6).toFixed(1)}" text-anchor="middle">${esc(lab)}</text></g>`;
+        }
+      }
+    }
+    // Flux : courbes fléchées, dans le sens de l'argent ; étiquettes posées sans se chevaucher
+    if (mode === 'flux') {
+      const taken = [...pos.values()].map(p => [p.x - 2, p.y - 2, p.x + p.w + 2, p.y + p.h + 2]);
+      const hit = r => taken.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+      for (const f of S.data.flows) {
+        const a = pos.get(f.from), b = pos.get(f.to); if (!a || !b) continue;
+        const dx = b.cx - a.cx, dy = b.cy - a.cy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        const [x1, y1] = clipBox(a, ux, uy), [x2, y2] = clipBox(b, -ux, -uy);
+        const k = 30, cx = (x1 + x2) / 2 - uy * k, cy = (y1 + y2) / 2 + ux * k;
+        s += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#f7c15a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#oarr)"/>`;
+        const words = f.label.split(/\s+/); let lab = ''; for (const w2 of words) { if ((lab + ' ' + w2).trim().length > 17) break; lab = (lab + ' ' + w2).trim(); } if (!lab) lab = f.label.slice(0, 16); if (lab.length < f.label.length) lab += '…';
+        const lw = lab.length * 5 + 14, lh = 16;
+        let lx = 0.25 * x1 + 0.5 * cx + 0.25 * x2, ly = 0.25 * y1 + 0.5 * cy + 0.25 * y2, best = null;
+        for (const off of [0, 14, -14, 28, -28, 42, -42, 56, -56, 70, -70]) {
+          for (const [ox, oy] of [[0, off], [off, 0]]) {
+            const X = Math.max(lw / 2 + 2, Math.min(W - lw / 2 - 2, lx + ox)), Y = Math.max(lh / 2 + 2, Math.min(H - lh / 2 - 2, ly + oy));
+            const r = [X - lw / 2, Y - lh / 2, X + lw / 2, Y + lh / 2];
+            if (!hit(r)) { best = [X, Y, r]; break; }
+          }
+          if (best) break;
+        }
+        if (!best) best = [lx, ly, [lx - lw / 2, ly - lh / 2, lx + lw / 2, ly + lh / 2]];
+        taken.push(best[2]); [lx, ly] = best;
+        labels += `<g class="oflow" data-act="flow-open" data-id="${esc(f.id)}"><rect x="${(lx - lw / 2).toFixed(1)}" y="${(ly - lh / 2).toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="8"/><text x="${lx.toFixed(1)}" y="${(ly + 3.4).toFixed(1)}" text-anchor="middle">${esc(lab)}</text>${f.rule ? `<circle cx="${(lx + lw / 2 - 2).toFixed(1)}" cy="${(ly - lh / 2 + 1).toFixed(1)}" r="3.2" fill="#5ee1ff"/>` : ''}</g>`;
+      }
+    }
+    // Structures
+    for (const e of S.data.entities) {
+      const p = pos.get(e.id); if (!p) continue;
+      const c = entColor(e), open = S.data.echeances.filter(x => x.status === 'open' && x.entityId === e.id && x.date && x.date <= d30), late = open.some(x => x.date < today);
+      const [l1, l2] = wrap2(e.name, Math.max(9, Math.floor(p.w / 6.6)));
+      const co = coOwners(e).map(o => `${o.w.name} ${pctLab(o.pct)}`).join(', ');
+      const sub = isPerson(e) ? 'en direct' : entSub(e);
+      const nl = l2 ? 2 : 1, top = p.y + (co ? 15 : 19) - (nl - 1) * 6;
+      s += `<g class="onode${e.status === 'projet' ? ' proj' : ''}${e.status === 'ferme' ? ' off' : ''}" data-act="ent-open" data-id="${esc(e.id)}"><rect x="${p.x.toFixed(1)}" y="${p.y}" width="${p.w.toFixed(1)}" height="${p.h}" rx="${isPerson(e) ? 29 : 14}" stroke="${c}"${e.status === 'projet' ? ' stroke-dasharray="4 3"' : ''}/>`;
+      s += `<text x="${p.cx.toFixed(1)}" y="${top}" text-anchor="middle" class="on1">${esc(l1)}</text>${l2 ? `<text x="${p.cx.toFixed(1)}" y="${top + 12}" text-anchor="middle" class="on1">${esc(l2)}</text>` : ''}`;
+      s += `<text x="${p.cx.toFixed(1)}" y="${top + nl * 12 + 1}" text-anchor="middle" class="on2">${esc(sub.length > p.w / 4.6 ? sub.slice(0, Math.floor(p.w / 4.6) - 1) + '…' : sub)}</text>`;
+      if (co) s += `<text x="${p.cx.toFixed(1)}" y="${top + nl * 12 + 13}" text-anchor="middle" class="on3">${esc('avec ' + (co.length > p.w / 4.4 ? co.slice(0, Math.floor(p.w / 4.4) - 1) + '…' : co))}</text>`;
+      if (open.length) s += `<circle cx="${(p.x + p.w - 7).toFixed(1)}" cy="${p.y + 7}" r="4.5" fill="${late ? '#ff6b8b' : '#f7c15a'}" stroke="#0b1029" stroke-width="2"/>`;
+      s += `</g>`;
+    }
+    return s + labels + '</svg>';
+  }
+
+  // ---------- Page « Sociétés » ----------
+  function vOrg() {
+    const es = S.data.entities, mode = S.orgMode || 'own';
+    if (!es.length) return `<div class="note">Dessine ici tes structures : toi en direct, ton entreprise individuelle, tes sociétés, une indivision. Tu verras qui détient quoi, l'argent qui circule entre elles, les règles à respecter et leurs échéances. La fiche « sociétés et échéancier » que je te prépare remplit tout d'un coup.</div><button class="btn primary block" data-act="ent-add">${icon('plus')} Structure</button>`;
+    let h = `<div class="seg wide"><button data-act="org-mode" data-v="own" class="${mode === 'own' ? 'on' : ''}">Qui détient quoi</button><button data-act="org-mode" data-v="flux" class="${mode === 'flux' ? 'on' : ''}">L'argent qui circule</button></div>`;
+    h += `<section class="panel orgp">${orgSvg(mode)}<p class="small mut ocap">${mode === 'flux' ? "Flèche : le sens de l'argent. Un point bleu signale une règle : touche le flux pour la lire." : 'Trait : part détenue. Pointillés : structure en projet. Pastille : échéance sous 30 jours (rouge si en retard).'}</p></section>`;
+    const today = todayISO();
+    const structs = es.filter(e => e.kind !== 'personne'), people = es.filter(e => e.kind === 'personne');
+    h += `<section class="panel"><div class="ph"><h2>Structures</h2><button class="lnk" data-act="ent-add">Ajouter</button></div>${structs.map(e => {
+      const open = S.data.echeances.filter(x => x.status === 'open' && x.entityId === e.id).sort(echSort), nx = open.find(x => x.date), late = open.some(x => x.date && x.date < today);
+      const own = (e.owners || []).map(o => { const w = entity(o.e); return w ? `${w.kind === 'perso' ? 'toi' : w.name} ${pctLab(o.pct)}` : ''; }).filter(Boolean).join(', ');
+      return `<div class="li tap" data-act="ent-open" data-id="${esc(e.id)}"><span class="dot" style="background:${entColor(e)}"></span><div class="t"><b>${esc(e.name)}${e.status !== 'actif' ? `<span class="tag${e.status === 'projet' ? ' proj' : ''}">${esc(ESTATUS[e.status].toLowerCase())}</span>` : ''}${e.private ? ' ' + lockMini : ''}</b><small>${esc([entSub(e), own ? 'détenue par ' + own : ''].filter(Boolean).join(' · '))}</small>${nx ? `<small class="${late ? 'neg' : 'attc'}">${esc(dShort(nx.date))} · ${esc(nx.title)}</small>` : ''}</div>${open.length ? `<span class="ecount${late ? ' late' : ''}">${open.length}</span>` : ''}</div>`;
+    }).join('')}</section>`;
+    if (people.length) h += `<section class="panel"><div class="ph"><h2>Associés</h2></div>${people.map(e => `<div class="li tap" data-act="ent-open" data-id="${esc(e.id)}"><span class="nico">${icon('perso')}</span><div class="t"><b>${esc(e.name)}</b><small>${esc(childrenOf(e.id).map(c => `${c.name} ${pctLab(ownerPct(c, e.id))}`).join(' · ') || 'aucune part enregistrée')}</small></div></div>`).join('')}</section>`;
+    const fl = S.data.flows;
+    h += `<section class="panel"><div class="ph"><h2>Flux entre structures</h2><button class="lnk" data-act="flow-add">Ajouter</button></div>${fl.length ? fl.map(flowRow).join('') : '<div class="empty">Aucun flux noté.</div>'}</section>`;
+    const rules = []; for (const e of es) for (const r of rulesOf(e)) if (!rules.some(y => norm(y.title) === norm(r.title))) rules.push(r);
+    if (rules.length) h += `<details class="repbox"><summary>${icon('info')}<span><b>${rules.length} règle${rules.length > 1 ? 's' : ''} à garder en tête</b><small>${esc(rules.map(r => r.title).join(' · '))}</small></span>${icon('chev')}</summary>${ruleCards(rules)}</details>`;
+    h += `<button class="btn block mapbtn" data-act="go" data-v="echeances">${icon('cal')} Échéancier<small>${echOpen().length} à venir</small></button>`;
+    return h;
+  }
+  function flowRow(f) {
+    const a = entity(f.from), b = entity(f.to);
+    return `<div class="li tap" data-act="flow-open" data-id="${esc(f.id)}"><div class="t"><b>${esc(f.label)}${f.private ? ' ' + lockMini : ''}</b><small>${esc(`${a ? a.name : '?'} vers ${b ? b.name : '?'}`)}</small>${f.rule ? `<small class="rulec">${icon('info')}${esc(f.rule.title)}</small>` : ''}</div>${icon('chev')}</div>`;
+  }
+  function entSheet(e) {
+    if (!e) return;
+    const today = todayISO();
+    let h = `<h2>${esc(e.name)}${e.private ? ' ' + lockMini : ''}</h2><p class="small mut" style="margin:-8px 0 12px">${esc([EKIND[e.kind], e.forme, e.regime, e.status !== 'actif' ? ESTATUS[e.status] : ''].filter(Boolean).join(' · '))}</p>`;
+    if (e.note) h += `<div class="note">${esc(e.note)}</div>`;
+    const ps = (e.poleIds || []).map(pole).filter(Boolean);
+    if (ps.length) h += `<div class="lbl">Dans tes pôles</div>` + ps.map(p => { const st = stats(p.id); return `<div class="li tap" data-act="pole-open" data-id="${esc(p.id)}">${glyphBadge(p)}<div class="t"><b>${esc(p.name)}</b><small>${esc(periodLabel())} · net <span class="amt">${esc(eur0(st.net, true))}</span>${st.hasSolde ? ` · trésorerie <span class="amt">${esc(eur0(st.solde))}</span>` : ''}</small></div>${icon('chev')}</div>`; }).join('');
+    const own = (e.owners || []).map(o => ({ w: entity(o.e), pct: o.pct })).filter(o => o.w);
+    if (own.length) h += `<div class="lbl">Détenue par</div>` + own.map(o => `<div class="li tap" data-act="ent-open" data-id="${esc(o.w.id)}"><div class="t"><b>${esc(o.w.name)}</b></div><b class="amt">${esc(pctLab(o.pct))}</b></div>`).join('');
+    const ch = childrenOf(e.id);
+    if (ch.length) h += `<div class="lbl">${isPerson(e) ? 'Parts détenues' : 'Détient'}</div>` + ch.map(c => `<div class="li tap" data-act="ent-open" data-id="${esc(c.id)}"><div class="t"><b>${esc(c.name)}</b><small>${esc(entSub(c))}</small></div><b class="amt">${esc(pctLab(ownerPct(c, e.id)))}</b></div>`).join('');
+    if ((e.biens || []).length) h += `<div class="lbl">Biens</div><div class="chiprow">${e.biens.map(b => `<span class="tag">${esc(b)}</span>`).join('')}</div>`;
+    const rl = rulesOf(e); if (rl.length) h += `<div class="lbl">Règles</div>` + ruleCards(rl);
+    const fl = flowsOf(e.id); if (fl.length) h += `<div class="lbl">Flux</div>` + fl.map(flowRow).join('');
+    const ech = S.data.echeances.filter(x => x.entityId === e.id && x.status === 'open').sort(echSort);
+    h += `<div class="lbl row" style="justify-content:space-between"><span>Échéances</span><button class="lnk" data-act="ech-add" data-ent="${esc(e.id)}">Ajouter</button></div>` + (ech.length ? ech.map(x => echRow(x, false)).join('') : '<p class="small mut">Aucune échéance ouverte.</p>');
+    h += `<div class="actions"><button class="btn" data-act="ent-edit" data-id="${esc(e.id)}">${icon('edit')} Modifier</button></div>`;
+    openSheet(h);
+  }
+  function editEntity(e) {
+    const isNew = !e;
+    e = e || { id: uid(), key: '', name: '', kind: 'societe', forme: 'SAS', status: 'actif', regime: '', poleIds: [], owners: [], biens: [], rules: [], note: '', private: false };
+    const banned = isNew ? new Set() : descendants(e.id); banned.add(e.id);
+    const cands = S.data.entities.filter(w => !banned.has(w.id) && w.kind !== 'indivision');
+    const polesH = `<div class="f"><span>Pôles concernés (chiffres et échéances)</span><div class="chkgrid">${livePoles().map(p => `<label class="chk"><input type="checkbox" data-epole="${esc(p.id)}" ${(e.poleIds || []).includes(p.id) ? 'checked' : ''}><span>${esc(p.name)}</span></label>`).join('')}</div></div>`;
+    const ownH = cands.length ? `<details class="f ownbox"${(e.owners || []).length || isNew ? ' open' : ''}><summary>Détenue par (en %)</summary>${cands.map(w => `<label class="ownrow"><span>${esc(w.name)}</span><input class="in" inputmode="decimal" data-eown="${esc(w.id)}" value="${esc(ownerPct(e, w.id) == null ? '' : String(ownerPct(e, w.id)).replace('.', ','))}" placeholder="—"></label>`).join('')}<em class="hint">Laisse vide pour « aucune part ».</em></details>` : '';
+    formSheet({
+      title: isNew ? 'Nouvelle structure' : e.name, focus: isNew ? 'name' : null,
+      fields: [
+        { id: 'name', label: 'Nom', value: e.name, placeholder: 'ex : Signes Capital, Xenia, EI' },
+        { id: 'kind', type: 'select', label: 'Type', options: Object.entries(EKIND).map(([v, t]) => ({ v, t })), value: e.kind },
+        { id: 'forme', type: 'select', label: 'Forme juridique', options: EFORMES.map(v => ({ v, t: v || '—' })), value: e.forme || '', when: ['kind', ['ei', 'societe', 'indivision']] },
+        { id: 'status', type: 'select', label: 'Statut', options: Object.entries(ESTATUS).map(([v, t]) => ({ v, t })), value: e.status, when: ['kind', ['ei', 'societe', 'indivision']] },
+        { id: 'regime', label: 'Régime fiscal', value: e.regime, placeholder: 'ex : IS 15 %, IR · BIC réel', when: ['kind', ['ei', 'societe', 'indivision']] },
+        { id: 'pf', type: 'html', html: polesH },
+        { id: 'ow', type: 'html', html: ownH },
+        { id: 'biens', label: 'Biens (séparés par des virgules)', value: (e.biens || []).join(', '), placeholder: 'ex : Verrier, Champagne' },
+        { id: 'note', type: 'textarea', label: 'Note', value: e.note },
+        { id: 'private', type: 'checkbox', label: 'Privé : ne sort ni dans les bilans, ni dans les copies sans éléments privés', value: !!e.private }
+      ],
+      deleteLabel: 'Supprimer la structure',
+      onDelete: isNew ? null : () => {
+        S.data.entities = S.data.entities.filter(y => y.id !== e.id);
+        for (const y of S.data.entities) y.owners = (y.owners || []).filter(o => o.e !== e.id);
+        S.data.flows = S.data.flows.filter(f => f.from !== e.id && f.to !== e.id);
+        for (const x of S.data.echeances) if (x.entityId === e.id) x.entityId = null;
+        persist(); toast('Structure supprimée, ses échéances restent dans l\'échéancier');
+      },
+      onSave: v => {
+        if (!v.name) return 'Nom manquant';
+        const pids = [...document.querySelectorAll('#fs [data-epole]')].filter(i => i.checked).map(i => i.dataset.epole);
+        const owners = [...document.querySelectorAll('#fs [data-eown]')].map(i => ({ e: i.dataset.eown, raw: i.value.trim() })).filter(o => o.raw !== '').map(o => ({ e: o.e, pct: clampPct(o.raw) }));
+        if (owners.reduce((s2, o) => s2 + (o.pct || 0), 0) > 100.01) return 'Le total des parts dépasse 100 %';
+        const seen = new Set();
+        Object.assign(e, { name: v.name, kind: v.kind, forme: ['ei', 'societe', 'indivision'].includes(v.kind) ? v.forme : '', status: ['ei', 'societe', 'indivision'].includes(v.kind) ? v.status : 'actif', regime: ['ei', 'societe', 'indivision'].includes(v.kind) ? v.regime : '', poleIds: pids, owners, biens: v.biens.split(/[,;]/).map(y => y.trim()).filter(y => y && !seen.has(norm(y)) && seen.add(norm(y))), note: v.note, private: !!v.private });
+        if (isNew) S.data.entities.push(e);
+        persist(); toast(isNew ? 'Structure ajoutée' : 'Enregistré');
+      }
+    });
+  }
+  function flowSheet(f) {
+    if (!f) return; const a = entity(f.from), b = entity(f.to);
+    openSheet(`<h2>${esc(f.label)}${f.private ? ' ' + lockMini : ''}</h2><p class="small mut" style="margin:-8px 0 12px">${esc(`${a ? a.name : '?'} vers ${b ? b.name : '?'}`)}</p>${f.note ? `<div class="note">${esc(f.note)}</div>` : ''}${f.rule ? ruleCards([f.rule]) : ''}<div class="actions"><button class="btn" data-act="flow-edit" data-id="${esc(f.id)}">${icon('edit')} Modifier</button></div>`);
+  }
+  function editFlow(f, preset) {
+    const isNew = !f; preset = preset || {};
+    f = f || { id: uid(), from: preset.from || '', to: '', label: '', note: '', rule: null, private: false };
+    const opts = [{ v: '', t: 'Choisir' }].concat(S.data.entities.map(e => ({ v: e.id, t: e.name })));
+    formSheet({
+      title: isNew ? 'Nouveau flux' : 'Modifier le flux', focus: isNew ? 'label' : null,
+      fields: [
+        { id: 'label', label: 'Ce qui circule', value: f.label, placeholder: 'ex : loyers reversés, dividendes, compte courant' },
+        { id: 'from', type: 'select', label: "L'argent part de", options: opts, value: f.from },
+        { id: 'to', type: 'select', label: 'Il arrive à', options: opts, value: f.to },
+        { id: 'note', type: 'textarea', label: 'Note', value: f.note },
+        { id: 'rt', label: 'Règle à respecter (titre)', value: f.rule ? f.rule.title : '', placeholder: 'ex : régime mère-fille' },
+        { id: 'rx', type: 'textarea', label: 'La règle en clair', value: f.rule ? f.rule.text : '' },
+        { id: 'private', type: 'checkbox', label: 'Privé', value: !!f.private }
+      ],
+      onDelete: isNew ? null : () => { S.data.flows = S.data.flows.filter(y => y.id !== f.id); persist(); },
+      onSave: v => {
+        if (!v.label) return 'Indique ce qui circule';
+        if (!v.from || !v.to || v.from === v.to) return 'Choisis deux structures différentes';
+        Object.assign(f, { label: v.label, from: v.from, to: v.to, note: v.note, rule: v.rt && v.rx ? { title: v.rt, text: v.rx } : null, private: !!v.private });
+        if (isNew) S.data.flows.push(f);
+        persist(); toast(isNew ? 'Flux ajouté' : 'Enregistré');
+      }
+    });
+  }
+
+  // ================= Échéancier administratif et fiscal =================
+  const ECH_KIND = { fiscal: 'Fiscal', social: 'Social', juridique: 'Juridique', admin: 'Administratif', banque: 'Banque', autre: 'Autre' };
+  const ECH_RECUR = { '': 'Une fois', mensuel: 'Chaque mois', annuel: 'Chaque année' };
+  const echOpen = () => S.data.echeances.filter(x => x.status === 'open');
+  const echSort = (a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.title.localeCompare(b.title);
+  function shiftISO(iso, months) { const [y, m, dd] = iso.split('-').map(Number); const mk = addMonths(`${y}-${pad(m)}`, months); const [y2, m2] = mk.split('-').map(Number); return `${mk}-${pad(Math.min(dd, new Date(y2, m2, 0).getDate()))}`; }
+  function echRow(x, showEnt = true, dlab) {
+    const today = todayISO(), late = x.status === 'open' && x.date && x.date < today, e = entity(x.entityId);
+    const dl = dlab || (!x.date ? '—' : dShort(x.date) + (x.date > addDaysISO(today, 330) ? ' ' + x.date.slice(2, 4) : ''));
+    const sub = [showEnt && e ? e.name : '', ECH_KIND[x.kind], x.recur ? ECH_RECUR[x.recur].toLowerCase() : '', x.status === 'done' && x.doneAt ? 'faite le ' + dShort(x.doneAt) : ''].filter(Boolean).join(' · ');
+    return `<div class="li agi${x.status === 'done' ? ' done' : ''}"><span class="agd${late ? ' late' : ''}">${esc(dl)}</span><span class="agk ech">${icon('cal')}</span><div class="t tap" data-act="ech-edit" data-id="${esc(x.id)}"><b class="two">${esc(x.title)}${x.private ? ' ' + lockMini : ''}</b><small>${esc(sub)}</small></div>${x.status === 'open' ? `<button class="ib ok" data-act="ech-done" data-id="${esc(x.id)}" aria-label="Marquer comme fait">${icon('check')}</button>` : ''}</div>`;
+  }
+  function vEch() {
+    const today = todayISO(), d30 = addDaysISO(today, 30), f = S.echF || '';
+    const match = x => !f || (f === '_' ? !entity(x.entityId) : x.entityId === f);
+    const nOpen = g => echOpen().filter(g).length;
+    const ents = S.data.entities.filter(e => S.data.echeances.some(x => x.entityId === e.id));
+    let h = `<div class="chips"><button class="chip${!f ? ' on' : ''}" data-act="ech-f" data-v="">Tout <b>${echOpen().length}</b></button>${ents.map(e => `<button class="chip${f === e.id ? ' on' : ''}" data-act="ech-f" data-v="${esc(e.id)}"><i style="background:${entColor(e)}"></i>${esc(e.name)} <b>${nOpen(x => x.entityId === e.id)}</b></button>`).join('')}${S.data.echeances.some(x => !entity(x.entityId)) ? `<button class="chip${f === '_' ? ' on' : ''}" data-act="ech-f" data-v="_">Sans structure <b>${nOpen(x => !entity(x.entityId))}</b></button>` : ''}</div>`;
+    const open = S.data.echeances.filter(x => x.status === 'open' && match(x)).sort(echSort);
+    const sec = (t, list, c) => (list.length ? `<section class="panel ag ${c || ''}"><div class="ph"><h2>${esc(t)}</h2><small>${list.length}</small></div>${list.map(x => echRow(x, !f)).join('')}</section>` : '');
+    h += sec('En retard', open.filter(x => x.date && x.date < today), 'late');
+    h += sec('Dans les 30 jours', open.filter(x => x.date && x.date >= today && x.date <= d30));
+    const later = open.filter(x => x.date && x.date > d30), months = [...new Set(later.map(x => x.date.slice(0, 7)))];
+    for (const m of months) h += sec(cap(monthLabel(m)), later.filter(x => x.date.startsWith(m)));
+    h += sec('À planifier', open.filter(x => !x.date));
+    if (!open.length) h += `<div class="empty">${S.data.echeances.length ? 'Rien en attente ici.' : 'Note ici les dates à ne pas rater : déclarations, cotisations, formalités, renouvellements. Une échéance « chaque année » se recrée toute seule quand tu la marques faite.'}</div>`;
+    const done = S.data.echeances.filter(x => x.status === 'done' && match(x)).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
+    if (done.length) h += `<details class="panel donebox"><summary><b>Faites</b><small>${done.length}</small>${icon('chev')}</summary>${done.slice(0, 20).map(x => echRow(x, !f)).join('')}</details>`;
+    h += `<button class="btn primary block" data-act="ech-add" data-ent="${esc(f && f !== '_' ? f : '')}">${icon('plus')} Échéance</button>`;
+    return h;
+  }
+  function editEch(x, preset) {
+    const isNew = !x; preset = preset || {};
+    x = x || { id: uid(), key: '', entityId: preset.entityId || null, title: '', date: '', kind: 'admin', status: 'open', doneAt: null, recur: '', note: '', private: false, src: 'manual' };
+    formSheet({
+      title: isNew ? 'Nouvelle échéance' : 'Échéance', focus: isNew ? 'title' : null,
+      fields: [
+        { id: 'title', label: 'À faire', value: x.title, placeholder: 'ex : déclaration de CFE, renouvellement ORIAS' },
+        { id: 'date', type: 'date', label: 'Pour le', value: x.date, hint: 'Laisse vide si la date dépend d\'autre chose.' },
+        { id: 'entityId', type: 'select', label: 'Structure', options: [{ v: '', t: 'Aucune' }].concat(S.data.entities.filter(e => e.kind !== 'personne').map(e => ({ v: e.id, t: e.name }))), value: x.entityId || '' },
+        { id: 'kind', type: 'select', label: 'Nature', options: Object.entries(ECH_KIND).map(([v, t]) => ({ v, t })), value: x.kind },
+        { id: 'recur', type: 'select', label: 'Revient', options: Object.entries(ECH_RECUR).map(([v, t]) => ({ v, t })), value: x.recur || '' },
+        { id: 'note', type: 'textarea', label: 'Note', value: x.note },
+        { id: 'private', type: 'checkbox', label: 'Privé', value: !!x.private }
+      ].concat(!isNew && x.status === 'done' ? [{ id: 'reopen', type: 'checkbox', label: 'Pas encore faite (la rouvrir)', value: false }] : []),
+      onDelete: isNew ? null : () => { S.data.echeances = S.data.echeances.filter(y => y.id !== x.id); persist(); },
+      onSave: v => {
+        if (!v.title) return 'Indique ce qu\'il faut faire';
+        if (v.recur && !v.date) return 'Une échéance qui revient a besoin d\'une date';
+        Object.assign(x, { title: v.title, date: v.date || '', entityId: v.entityId || null, kind: v.kind, recur: v.recur || '', note: v.note, private: !!v.private });
+        if (v.reopen) { x.status = 'open'; x.doneAt = null; }
+        if (isNew) S.data.echeances.push(x);
+        persist(); toast(isNew ? 'Échéance ajoutée' : 'Enregistré');
+      }
+    });
+  }
+  function echDone(x) {
+    if (!x || x.status !== 'open' || S.ro) return;
+    x.status = 'done'; x.doneAt = todayISO();
+    let nx = null;
+    if (x.recur && x.date) { const dd = shiftISO(x.date, x.recur === 'annuel' ? 12 : 1); nx = Object.assign({}, x, { id: uid(), key: x.key ? x.key.split('@')[0] + '@' + dd.slice(0, 7) : '', date: dd, status: 'open', doneAt: null, src: 'manual' }); S.data.echeances.push(nx); }
+    persist(); render();
+    toast(nx ? `Fait. La prochaine : ${dateLabel(nx.date, true)}` : 'Fait', 'Annuler', () => { x.status = 'open'; x.doneAt = null; if (nx) S.data.echeances = S.data.echeances.filter(y => y.id !== nx.id); persist(); render(); });
+  }
+  // Panneau d'un pôle : les échéances des structures qui y sont rattachées
+  function echPanel(p) {
+    const ids = new Set(S.data.entities.filter(e => (e.poleIds || []).includes(p.id)).map(e => e.id));
+    if (!ids.size) return '';
+    const list = S.data.echeances.filter(x => x.status === 'open' && ids.has(x.entityId)).sort(echSort);
+    if (!list.length) return '';
+    return `<section class="panel"><div class="ph"><h2>Échéances</h2><button class="lnk" data-act="go" data-v="echeances">Tout voir</button></div>${list.slice(0, 3).map(x => echRow(x, ids.size > 1)).join('')}${list.length > 3 ? `<p class="small mut" style="margin:8px 0 0">Et ${list.length - 3} autre${list.length > 4 ? 's' : ''}.</p>` : ''}</section>`;
+  }
+  // Onglet Flux → « À venir »
+  function vFc() {
+    return fluxSeg() + `<div class="row" style="margin-bottom:12px"><select class="in" data-chg="fc-pole" style="flex:1">${optionsHtml(poleOptions(true, 'Tous les pôles'), S.fcPole || '')}</select></div>` + fcPanel(S.fcPole || null, true);
+  }
+
+  const VIEWS = { societes: vOrg, echeances: vEch, fc: vFc, map: vMap, galaxy: vGalaxy, today: vToday, search: vSearch, dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
 
   // ================= Actions =================
   const findOp = id => S.data.ops.find(o => o.id === id);
@@ -3248,6 +3649,17 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     'dos-next-done': t => nextDone(dossier(t.dataset.id)),
     'dos-stage': t => { const x = dossier(t.dataset.id); if (x && x.stage !== t.dataset.v) setStage(x, t.dataset.v); },
     'dos-step': t => nextStage(dossier(t.dataset.id)),
+    'org-mode': t => { S.orgMode = t.dataset.v; render(); },
+    'ent-open': t => { closeSheet(); entSheet(entity(t.dataset.id)); },
+    'ent-add': () => editEntity(null),
+    'ent-edit': t => { closeSheet(); editEntity(entity(t.dataset.id)); },
+    'flow-open': t => { closeSheet(); flowSheet(S.data.flows.find(f => f.id === t.dataset.id)); },
+    'flow-add': () => editFlow(null),
+    'flow-edit': t => { closeSheet(); editFlow(S.data.flows.find(f => f.id === t.dataset.id)); },
+    'ech-f': t => { S.echF = t.dataset.v; render(); },
+    'ech-add': t => { closeSheet(); editEch(null, { entityId: t.dataset.ent || null }); },
+    'ech-edit': t => { closeSheet(); editEch(S.data.echeances.find(x => x.id === t.dataset.id)); },
+    'ech-done': t => { const inSheet = !!t.closest('#sheet'); echDone(S.data.echeances.find(x => x.id === t.dataset.id)); if (inSheet) closeSheet(); },
     'flux-mode': t => { S.fluxMode = t.dataset.v; render(); },
     'fc-factor': t => { S.fcFactor = Number(t.dataset.v); render(); },
     'fc-by': t => { S[t.dataset.k === 'fcByG' ? 'fcByG' : 'fcByP'] = t.dataset.v; render(); },
@@ -3331,6 +3743,7 @@ body.ro .stp,body.ro .tgl{pointer-events:none}
     'sim-del': t => armConfirm(t, 'Confirmer la suppression ?', () => { S.data.sims = S.data.sims.filter(x => x.id !== S.param); persist(); goBack(); toast('Simulation supprimée'); })
   };
   const C = {
+    'fc-pole': t => { S.fcPole = t.value || null; render(); },
     'f-pole': t => { S.f.pole = t.value; $('#oplist').innerHTML = opList(); },
     'op-pole': t => { const o = findOp(t.dataset.id); if (!o) return; o.poleId = t.value || null; persist(); },
     'op-cat': t => {
