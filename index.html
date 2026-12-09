@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kAarvucRzTCZM4nv5FgtD3RsjTSJC3A+nXjfE/pqkv0='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1MIwnCOIF5Jjc5FrfdQ9dTEQHzCP4dRgyA1jWfKtXt8='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e1013">
@@ -355,6 +355,52 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
   main:not([data-v=home]):not([data-v=pole]):not([data-v=assets]):not([data-v=sim]):not([data-v=galaxy]){max-width:820px;margin:0 auto}
   main[data-v=galaxy]{max-width:980px;margin:0 auto}
 }
+/* ---------- suivi des dossiers clients ---------- */
+.legend{flex-wrap:wrap;row-gap:4px}
+.actrow.one{grid-template-columns:1fr}
+.pipe .actrow{margin:12px 0 0}
+.pipe.lost .stepper{opacity:.55}
+.stepper{display:flex;margin:4px -2px 2px}
+.stp{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--ink3);font-size:10.5px;position:relative}
+.stp::before{content:"";position:absolute;top:10px;left:-50%;right:50%;height:2px;background:rgba(150,170,255,.16)}
+.stp:first-child::before{display:none}
+.stp.done::before,.stp.cur::before{background:#1aa9b4}
+.stp i{position:relative;z-index:1;width:14px;height:14px;border-radius:50%;background:#141b3a;border:2px solid rgba(150,170,255,.3);transition:transform .2s}
+.stp.done i{background:#1aa9b4;border-color:#1aa9b4}
+.stp.cur i{background:#5ee1ff;border-color:#5ee1ff;box-shadow:0 0 0 4px rgba(94,225,255,.18),0 0 14px rgba(94,225,255,.55);transform:scale(1.12)}
+.stp.cur span{color:var(--ink);font-weight:600}
+.stp.done span{color:var(--ink2)}
+.stp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pinfo div{padding:8px 10px;border-radius:12px;background:rgba(140,160,255,.05);border:1px solid var(--line)}
+.pinfo span{display:block;font-size:11.5px;color:var(--ink2)}
+.pinfo b{display:block;font-size:14.5px;font-weight:520;margin-top:1px}
+.pnote{margin:10px 0 0}
+.funnel{margin:0 0 6px}
+.fun{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding:3px 0;font-size:12.5px}
+.fun span{color:var(--ink2)}
+.fun b{font-weight:500;font-size:12.5px;min-width:86px;text-align:right}
+.fun.nil span,.fun.nil b{color:var(--ink3)}
+.fbar{height:8px;border-radius:5px;background:rgba(150,170,255,.07);overflow:hidden}
+.fbar i{display:block;height:100%;border-radius:0 5px 5px 0;background:#1aa9b4}
+.stg{flex:0 0 auto;min-width:58px;text-align:center;font-size:11px;font-weight:600;padding:3px 7px;border-radius:9px;color:#d9fbff;background:rgba(26,169,180,calc(var(--o,1) * .42));border:1px solid rgba(26,169,180,.7)}
+/* ---------- prévisionnel ---------- */
+.seg.mini{padding:2px;border-radius:11px}
+.seg.mini button{padding:4px 10px;font-size:12px;border-radius:9px}
+.seg.wide.sm button{padding:7px 6px;font-size:12.5px}
+.fcnote{margin:8px 0 0;line-height:1.4}
+.cbar.st{gap:2px;background:none}
+.cbar.st i{border-radius:3px}
+.fcsw .li{border-top:0;padding:0}
+.tgl{flex:0 0 auto;width:48px;height:28px;border-radius:16px;border:1px solid var(--line2);background:rgba(150,170,255,.1);padding:0;position:relative;transition:background .2s}
+.tgl i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink2);transition:transform .2s,background .2s}
+.tgl.on{background:linear-gradient(135deg,rgba(94,225,255,.55),rgba(143,124,255,.55));border-color:transparent}
+.tgl.on i{transform:translateX(20px);background:#fff}
+body.ro [data-act=dos-step],body.ro .pipe [data-v=perdu]{display:none!important}
+body.ro .stp,body.ro .tgl{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.stp i,.tgl,.tgl i{transition:none}}
+.tipline.amt{white-space:normal;overflow-wrap:anywhere}
+.pipc{color:#63d3dc}
 
 </style>
 </head>
@@ -365,7 +411,7 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
 <script>'use strict';
 (() => {
   // ================= Constantes =================
-  const APP_VERSION = '2.7';
+  const APP_VERSION = '2.8';
   const DB_NAME = 'carnet';
   const STORE = 'kv';
   const DEMO = false; /*__DEMO_FLAG__*/
@@ -552,7 +598,7 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
     if (!Array.isArray(d.settings.reperesVus)) d.settings.reperesVus = [];
     d.dossiers = d.dossiers.filter(x => x && x.id && x.name);
     for (const o of d.poles.concat(d.dossiers)) for (const k of ['branches', 'links', 'people']) if (!Array.isArray(o[k])) o[k] = [];
-    for (const x of d.dossiers) { if (!Array.isArray(x.journal)) x.journal = []; if (!['client', 'activite', 'participation', 'projet', 'autre'].includes(x.kind)) x.kind = 'autre'; if (!['actif', 'idee', 'termine'].includes(x.status)) x.status = 'actif'; }
+    for (const x of d.dossiers) { if (!Array.isArray(x.journal)) x.journal = []; if (!['client', 'activite', 'participation', 'projet', 'autre'].includes(x.kind)) x.kind = 'autre'; if (!['actif', 'idee', 'termine'].includes(x.status)) x.status = 'actif'; if (!['contact', 'montage', 'banque', 'accord', 'offre', 'signature', 'encaisse', 'perdu'].includes(x.stage)) x.stage = ''; if (!(x.comm > 0)) x.comm = null; if (!/^\d{4}-\d{2}$/.test(x.commDate || '')) x.commDate = ''; }
     if (!d.notebooks.length) d.notebooks = e.notebooks;
     for (const n of d.notes) { if (!Array.isArray(n.items)) n.items = []; n.title = n.title || ''; n.body = n.body || ''; }
     d.notes = d.notes.filter(n => n.title.trim() || n.body.trim() || n.items.length);
@@ -802,8 +848,10 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
     return v;
   }
   function formSheet(o) {
-    const html = `<h2>${esc(o.title)}</h2>${o.intro || ''}<form id="fs" autocomplete="off" novalidate>${o.fields.map(fieldHtml).join('')}<div class="actions">${o.onDelete ? `<button type="button" class="btn danger" id="fs-del">${esc(o.deleteLabel || 'Supprimer')}</button>` : ''}<button type="submit" class="btn primary" id="fs-ok">${esc(o.saveLabel || 'Enregistrer')}</button></div></form>`;
+    const html = `<h2>${esc(o.title)}</h2>${o.intro || ''}<form id="fs" autocomplete="off" novalidate>${o.fields.map(f => (f.when ? `<div class="fw" data-w="${esc(f.when[0])}" data-in="${esc(f.when[1].join(' '))}">${fieldHtml(f)}</div>` : fieldHtml(f))).join('')}<div class="actions">${o.onDelete ? `<button type="button" class="btn danger" id="fs-del">${esc(o.deleteLabel || 'Supprimer')}</button>` : ''}<button type="submit" class="btn primary" id="fs-ok">${esc(o.saveLabel || 'Enregistrer')}</button></div></form>`;
     const panel = openSheet(html);
+    const syncWhen = () => panel.querySelectorAll('.fw').forEach(w => { const c = document.getElementById('f_' + w.dataset.w); if (c) w.hidden = !w.dataset.in.split(' ').includes(c.value); });
+    panel.addEventListener('change', syncWhen); syncWhen();
     panel.addEventListener('click', e => {
       const b = e.target.closest('[data-seg] button');
       if (b) { const seg = b.parentElement; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); document.getElementById(seg.dataset.seg).value = b.dataset.v; return; }
@@ -1125,7 +1173,7 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
       h += att.slice(0, 4).map(a => attRow(a)).join('') + `</section>`;
     }
     h += prepPanel();
-    h += `<section class="panel"><div class="ph"><h2>Flux sur 12 mois</h2></div>${fluxChart(null)}</section>`;
+    h += fcPanel(null);
     const parts = ps.map(p => { const s2 = stats(p.id); return { t: p.name, c: safeColor(p.color), v: Math.max(0, s2.solde + s2.assets) }; }).filter(x => x.v > 0);
     h += `<section class="panel tap" data-act="tab" data-v="assets"><div class="ph"><h2>Patrimoine</h2><span class="lnk">Détail</span></div><div class="donutwrap">${donut(parts, 'net', eur0(st.worth))}<div class="legendl">${parts.length ? parts.map(x => `<div class="row small" style="margin:5px 0"><span class="dot" style="background:${x.c}"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.t)}</span><b class="amt" style="font-weight:500">${eur0(x.v)}</b></div>`).join('') : '<span class="mut small">Ajoute des actifs ou des soldes pour voir la répartition.</span>'}${st.debts ? `<div class="row small" style="margin:8px 0 0"><span class="dot" style="background:transparent;border:1.6px solid #ff6b8b"></span><span style="flex:1">Dettes</span><b class="amt neg" style="font-weight:500">−${eur0(st.debts)}</b></div>` : ''}</div></div></section>`;
     return h;
@@ -1146,7 +1194,7 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
     h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi"><span>Net</span><b class="amt ${cls(st.net)}">${eur0(st.net, true)}</b></div><div class="kpi"><span>À recevoir</span><b class="amt pos">${plus0(st.recv)}</b></div><div class="kpi"><span>À payer</span><b class="amt neg">${minus0(-st.pay)}</b></div><div class="kpi tap" data-act="solde-add" data-id="${esc(p.id)}"><span>Solde</span><b class="amt">${st.hasSolde ? eur0(st.solde) : '—'}</b></div></div>`;
     h += `<div class="note" style="display:flex;justify-content:space-between;gap:10px"><span>Net + attendus</span><b class="amt ${cls(st.proj)}" style="color:inherit">${eur(st.proj, true)}</b></div>`;
     h += `<div class="actrow"><button class="btn" data-act="add-in" data-id="${esc(p.id)}">${icon('plus')} Opération</button><button class="btn" data-act="att-add" data-id="${esc(p.id)}">${icon('att')} Attendu</button></div>`;
-    h += repBlock(reperesFor(p.id)) + holdingPanel(p) + dossiersPanel(p);
+    h += repBlock(reperesFor(p.id)) + holdingPanel(p) + pipePanel(p) + dossiersPanel(p) + fcPanel(p.id);
     h += `<button class="btn block mapbtn" data-act="map-open" data-id="p:${esc(p.id)}">${icon('map')} Carte du pôle<small>branches, liens, intervenants</small></button>`;
     const cats = catBreakdown(p.id);
     h += `<section class="panel"><div class="ph"><h2>Par catégorie</h2><small>${esc(periodLabel())}</small></div>`;
@@ -1163,7 +1211,6 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
     const att = openAtt(p.id).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
     h += `<section class="panel"><div class="ph"><h2>Attendus</h2><button class="lnk" data-act="att-add" data-id="${esc(p.id)}">Ajouter</button></div>${att.length ? att.map(a => attRow(a, false)).join('') : '<div class="empty">Aucun retour ni facture en attente.</div>'}</section>`;
     if (p.status !== 'projet') h += simNotes;
-    h += `<section class="panel"><div class="ph"><h2>Flux sur 12 mois</h2></div>${fluxChart(p.id)}</section>`;
     const as = S.data.assets.filter(a => a.poleId === p.id), ds = S.data.debts.filter(x => x.poleId === p.id);
     h += `<section class="panel"><div class="ph"><h2>Actifs et dettes</h2><button class="lnk" data-act="asset-add" data-id="${esc(p.id)}">Ajouter</button></div>`;
     if (!as.length && !ds.length) h += `<div class="empty">Aucun actif ni dette.</div>`;
@@ -1795,6 +1842,10 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
         if (Array.isArray(pr.people)) { x.people = x.people || []; for (const nm of pr.people) if (nm && !x.people.some(y => norm(y) === norm(nm))) x.people.push(String(nm)); }
         if (Array.isArray(pr.branches)) { x.branches = x.branches || []; for (const nm of pr.branches) if (nm && !x.branches.some(y => norm(y.name) === norm(nm))) x.branches.push({ id: uid(), name: String(nm) }); }
         if (pr.next && pr.next.text && !(x.next && x.next.text)) x.next = { text: String(pr.next.text), date: parseDate(pr.next.date || '') || '' };
+        const sk = stageFind(pr.stage || pr.etape);
+        if (sk && sk !== x.stage) { x.stage = sk; x.journal.push({ id: uid(), date: todayISO(), text: 'Étape : ' + STAGE[sk].t + ' (fiche)', private: false, at: Date.now() }); }
+        if (pr.commission != null) { const c = cents(pr.commission); x.comm = c ? Math.abs(c) : null; }
+        const cd = String(pr.commissionDate || pr.commissionMonth || ''); const cm = /^\d{4}-\d{2}/.test(cd) ? cd.slice(0, 7) : (parseDate(cd) || '').slice(0, 7); if (cm) x.commDate = cm;
       }
       return x.id;
     };
@@ -2286,7 +2337,7 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
   function simList(pid, given) {
     const list = (given || S.data.sims.filter(s => !pid || s.poleId === pid)).slice().sort((a, b) => (b.updated || 0) - (a.updated || 0));
     if (!list.length) return `<div class="empty">${pid ? 'Aucune simulation pour ce pôle.' : "Aucune simulation pour l'instant."}</div>`;
-    return list.map(s => { const c = simCompute(s, 1); const p = pole(s.poleId); return `<div class="li tap" data-act="sim-open" data-id="${esc(s.id)}"><span class="nico">${icon('sim')}</span><div class="t"><b>${esc(s.name)}</b><small>${esc([p ? p.name : 'Sans pôle', `${(s.lines || []).length} ligne${(s.lines || []).length > 1 ? 's' : ''}`, c.payback != null ? 'mise récupérée en ' + durLabel(c.payback) : '', s.committed ? 'passée en attendus' : ''].filter(Boolean).join(' · '))}</small></div>${simSpark(c)}<div class="r"><div class="amt ${cls(c.net)}">${eur0(c.net, true)}</div><small class="mut">${pct(c.roi)}</small></div></div>`; }).join('');
+    return list.map(s => { const c = simCompute(s, 1); const p = pole(s.poleId); return `<div class="li tap" data-act="sim-open" data-id="${esc(s.id)}"><span class="nico">${icon('sim')}</span><div class="t"><b>${esc(s.name)}</b><small>${esc([p ? p.name : 'Sans pôle', `${(s.lines || []).length} ligne${(s.lines || []).length > 1 ? 's' : ''}`, c.payback != null ? 'mise récupérée en ' + durLabel(c.payback) : '', s.committed ? 'passée en attendus' : s.inForecast ? 'dans le prévisionnel' : ''].filter(Boolean).join(' · '))}</small></div>${simSpark(c)}<div class="r"><div class="amt ${cls(c.net)}">${eur0(c.net, true)}</div><small class="mut">${pct(c.roi)}</small></div></div>`; }).join('');
   }
   function vSim() {
     const s = simOf(S.param); if (!s) return '<div class="empty">Simulation introuvable.</div>';
@@ -2295,6 +2346,7 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
     h += `<div class="seg wide"><button data-act="sim-factor" data-v="0.8" class="${f === 0.8 ? 'on' : ''}">Prudent −20 %</button><button data-act="sim-factor" data-v="1" class="${f === 1 ? 'on' : ''}">Prévu</button><button data-act="sim-factor" data-v="1.2" class="${f === 1.2 ? 'on' : ''}">Optimiste +20 %</button></div>`;
     h += `<div class="kpis"><div class="kpi"><span>Sorties</span><b class="amt neg">${minus0(-c.out)}</b></div><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(c.inn)}</b></div><div class="kpi"><span>Gain net</span><b class="amt ${cls(c.net)}">${eur0(c.net, true)}</b></div><div class="kpi"><span>Rendement</span><b class="amt">${pct(c.roi)}</b></div><div class="kpi"><span>Mise récupérée</span><b>${c.payback != null ? 'en ' + esc(durLabel(c.payback)) : (c.minCum < 0 ? 'jamais' : 'tout de suite')}</b></div><div class="kpi"><span>Besoin max</span><b class="amt ${c.minCum < 0 ? 'neg' : ''}">${c.minCum < 0 ? '−' + eur0(-c.minCum) : '0 €'}</b></div></div>`;
     h += `<div class="note" style="display:flex;justify-content:space-between;gap:10px"><span>Rendement annuel (TRI)</span><b class="amt" style="color:inherit">${pct(c.irr)}</b></div>`;
+    h += s.committed ? `<div class="note">Passée en attendus et récurrents : elle compte déjà dans le prévisionnel.</div>` : `<section class="panel fcsw"><div class="li"><div class="t"><b>Dans le prévisionnel</b><small>${s.inForecast ? `Ses flux comptent dans le prévisionnel ${p ? 'de ' + esc(p.name) + ' et ' : ''}du Cockpit, sans rien engager.` : 'Pour voir ce que ce projet change sur tes 12 prochains mois, sans rien engager.'}</small></div><button class="tgl${s.inForecast ? ' on' : ''}" role="switch" aria-checked="${s.inForecast ? 'true' : 'false'}" aria-label="Intégrer au prévisionnel" data-act="sim-fc" data-id="${esc(s.id)}"><i></i></button></div></section>`;
     h += `<section class="panel"><div class="ph"><h2>Trésorerie cumulée</h2><small>sur ${esc(durLabel(c.H))}</small></div>${(s.lines || []).length ? simChart(c, s) : '<div class="empty">Ajoute des lignes pour voir la projection.</div>'}</section>`;
     const parts = (s.lines || []).map((l, j) => ({ l, v: c.per[j] })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
     const mx = Math.max(1, ...parts.map(x => Math.abs(x.v)));
@@ -2422,6 +2474,7 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
       if (x.forme === 'SASU') add('sasu:' + x.id, 'SASU qui accueille un associé', `Dès que ${holder} entre au capital de ${x.name}, elle a deux associés : la SASU devient une SAS. Statuts à modifier et formalités au greffe.`);
     }
     if (!did && pid) for (const a of S.data.assets) if (a.poleId === pid && /compte courant/i.test(a.name) && a.value > 0) add('cc:' + a.id, 'Compte courant débiteur', `Tu dois ${eur0(a.value)} à la société sur ton compte courant. Le président d'une SAS ne peut pas avoir de compte courant débiteur (article L227-12 du Code de commerce), et le fisc peut traiter ces sommes comme des revenus distribués. À solder au plus vite, au plus tard avant la clôture.`);
+    if (!did && pid && S.data.dossiers.some(x => x.poleId === pid && STAGE[x.stage])) add('l5196:' + pid, 'Honoraires : pas avant les fonds', "Ni honoraires, ni frais de dossier, ni provision avant le versement effectif des fonds prêtés (article L519-6 du Code monétaire et financier, règle reprise dans la version en vigueur depuis le 20/11/2026). Sanction : 6 mois d'emprisonnement et 7 500 € d'amende. Pour tes dossiers, cale le mois de commission sur le déblocage, pas sur l'offre.");
     const today = todayISO();
     for (const r of S.data.reperes) {
       if (r.until && r.until < today) continue;
@@ -2437,15 +2490,16 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
   // ---------- Listes ----------
   function dossierRow(x) {
     const t = dossierTotals(x.id); const late = nextDue(x); const p = pole(x.poleId);
-    const sub = [DKIND[x.kind] || 'Dossier', x.kind === 'participation' ? [x.pct != null ? fmtPct(x.pct) : '', x.forme].filter(Boolean).join(' ') : '', x.status !== 'actif' ? DSTATUS[x.status] : ''].filter(Boolean).join(' · ');
+    const sub = [DKIND[x.kind] || 'Dossier', STAGE[x.stage] ? STAGE[x.stage].t : '', x.kind === 'participation' ? [x.pct != null ? fmtPct(x.pct) : '', x.forme].filter(Boolean).join(' ') : '', x.status !== 'actif' ? DSTATUS[x.status] : ''].filter(Boolean).join(' · ');
     const nx = x.next && x.next.text ? `${x.next.date ? dateLabel(x.next.date, true) + ' : ' : ''}${x.next.text}` : '';
     const net = t.net ? `<div class="amt ${cls(t.net)}">${eur0(t.net, true)}</div>` : '';
     const att = t.recv + t.pay ? `<small class="attc amt">${eur0(t.recv + t.pay, true)}</small>` : '';
     return `<div class="li tap" data-act="dos-open" data-id="${esc(x.id)}"><span class="dsat${late ? ' due' : ''}" style="--c:${p ? safeColor(p.color) : '#5f6893'}"></span><div class="t"><b>${esc(x.name)}${x.private ? ' ' + lockMini : ''}</b><small>${esc(sub)}</small>${nx ? `<small class="${late ? 'neg' : 'attc'}">${late ? 'À faire' : 'Ensuite'} · ${esc(nx)}</small>` : ''}</div><div class="r">${net}${att}</div></div>`;
   }
   function dossiersPanel(p) {
-    const ds = dossiersOf(p.id);
-    return `<section class="panel"><div class="ph"><h2>Dossiers</h2><button class="lnk" data-act="dos-add" data-id="${esc(p.id)}">Ajouter</button></div>${ds.length ? ds.map(dossierRow).join('') : '<div class="empty">Découpe ce pôle en dossiers : un client suivi de près, une activité, une participation, un projet.</div>'}</section>`;
+    const all = dossiersOf(p.id), ds = all.filter(x => !inPipe(x)), piped = all.length - ds.length;
+    if (piped && !ds.length) return '';
+    return `<section class="panel"><div class="ph"><h2>${piped ? 'Autres dossiers' : 'Dossiers'}</h2><button class="lnk" data-act="dos-add" data-id="${esc(p.id)}">Ajouter</button></div>${ds.length ? ds.map(dossierRow).join('') : '<div class="empty">Découpe ce pôle en dossiers : un client suivi de près, une activité, une participation, un projet.</div>'}</section>`;
   }
   function pctRing(v) {
     const r = 14, c = 2 * Math.PI * r, f = v == null ? 0 : Math.max(0, Math.min(100, v)) / 100;
@@ -2472,6 +2526,7 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
     const p = pole(x.poleId); const t = dossierTotals(x.id); const late = nextDue(x);
     let h = `<div class="polehead">${glyphBadge(p, 'big')}<div style="min-width:0"><h1>${esc(x.name)}${x.private ? ' ' + lockMini : ''}</h1><small><span class="tag" style="margin:0 6px 0 0">${esc(DKIND[x.kind] || 'Dossier')}</span><button class="lnk inl" data-act="pole-open" data-id="${esc(x.poleId)}">${esc(p ? p.name : 'Sans pôle')}</button>${x.status !== 'actif' ? ' · ' + esc(DSTATUS[x.status]) : ''}</small></div></div>`;
     if (x.note) h += `<div class="note">${esc(x.note)}</div>`;
+    h += pipeBlock(x);
     h += `<button class="btn block mapbtn" data-act="map-open" data-id="d:${esc(x.id)}">${icon('map')} Carte du projet<small>${(x.branches || []).length} branche${(x.branches || []).length > 1 ? 's' : ''}${peopleOf(x).length ? ` · ${peopleOf(x).length} intervenant${peopleOf(x).length > 1 ? 's' : ''}` : ''}</small></button>`;
     h += repHtml(reperesFor(x.poleId, x.id));
     h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(t.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-t.out)}</b></div><div class="kpi tap" data-act="tab" data-v="att"><span>Attendus nets</span><b class="amt attc">${eur0(t.recv + t.pay, true)}</b></div>${x.kind === 'participation' ? `<div class="kpi"><span>Détenu</span><b>${x.pct != null ? esc(fmtPct(x.pct)) : '—'}</b></div><div class="kpi"><span>Forme</span><b>${esc(x.forme || '—')}</b></div>` : ''}</div>`;
@@ -2501,8 +2556,11 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
         { id: 'poleId', type: 'select', label: 'Pôle', options: poleOptions(true, 'Choisir'), value: x.poleId || '' },
         { id: 'kind', type: 'select', label: 'Type', options: Object.entries(DKIND).map(([v, t]) => ({ v, t })), value: x.kind },
         { id: 'status', type: 'select', label: 'Statut', options: Object.entries(DSTATUS).map(([v, t]) => ({ v, t })), value: x.status },
-        { id: 'forme', type: 'select', label: 'Forme de la société (pour une participation)', options: FORMES.map(v => ({ v, t: v || '—' })), value: x.forme || '' },
-        { id: 'pct', type: 'number', label: '% détenu (pour une participation)', value: x.pct == null ? '' : x.pct, min: 0, max: 100 },
+        { id: 'stage', type: 'select', label: 'Étape du dossier', options: [{ v: '', t: 'Pas encore suivi' }].concat(STAGES.map(y => ({ v: y.k, t: y.k === 'perdu' || y.k === 'encaisse' ? y.t : `${y.t} (${pctTxt(y.p)})` }))), value: x.stage || '', when: ['kind', ['client']] },
+        { id: 'comm', type: 'amount', label: 'Commission attendue (honoraires + banque)', value: x.comm || null, when: ['kind', ['client']] },
+        { id: 'commDate', type: 'month', label: 'Mois prévu du versement', value: x.commDate || '', hint: 'Pas avant le versement des fonds prêtés.', when: ['kind', ['client']] },
+        { id: 'forme', type: 'select', label: 'Forme de la société', options: FORMES.map(v => ({ v, t: v || '—' })), value: x.forme || '', when: ['kind', ['participation']] },
+        { id: 'pct', type: 'number', label: '% détenu', value: x.pct == null ? '' : x.pct, min: 0, max: 100, when: ['kind', ['participation']] },
         { id: 'note', type: 'textarea', label: 'Description', value: x.note },
         { id: 'people', label: 'Intervenants (séparés par des virgules)', value: (x.people || []).join(', '), placeholder: 'ex : Hugo, notaire, banquier CMB' },
         { id: 'private', type: 'checkbox', label: 'Privé : ne sort ni dans les bilans, ni dans les copies sans éléments privés', value: !!x.private }
@@ -2521,6 +2579,10 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
         const pct = v.pct === '' || Number.isNaN(Number(String(v.pct).replace(',', '.'))) ? null : Math.max(0, Math.min(100, Number(String(v.pct).replace(',', '.'))));
         const moved = !isNew && x.poleId !== v.poleId;
         const seenP = new Set();
+        const stg = v.kind === 'client' ? (STAGE[v.stage] ? v.stage : '') : (x.stage || '');
+        if (stg !== (x.stage || '') && stg) (x.journal = x.journal || []).push({ id: uid(), date: todayISO(), text: 'Étape : ' + STAGE[stg].t, private: false, at: Date.now() });
+        x.stage = stg;
+        if (v.kind === 'client') { x.comm = v.comm ? Math.abs(v.comm) : null; x.commDate = /^\d{4}-\d{2}$/.test(v.commDate || '') ? v.commDate : ''; }
         Object.assign(x, { name: v.name, poleId: v.poleId, kind: v.kind, status: v.status, forme: v.forme, pct, note: v.note, private: !!v.private, people: v.people.split(/[,;]/).map(y => y.trim()).filter(y => y && !seenP.has(norm(y)) && seenP.add(norm(y))), updated: Date.now() });
         if (isNew) { x.branches = x.branches || []; x.links = x.links || []; if (x.kind === 'projet' && !x.branches.length) x.branches = DEFAULT_BRANCHES.map(name => ({ id: uid(), name })); }
         if (moved) for (const k of ['ops', 'attendus', 'notes', 'sims']) for (const o of S.data[k]) if (o.dossierId === x.id) o.poleId = x.poleId;
@@ -2890,6 +2952,274 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
     return h;
   }
 
+  // ================= Suivi des dossiers clients et prévisionnel 12 mois =================
+  // Étapes d'un dossier de courtage, avec la chance qu'il aboutisse
+  const STAGES = [
+    { k: 'contact', t: 'Premier contact', s: 'Contact', p: 0.1 },
+    { k: 'montage', t: 'Montage du dossier', s: 'Montage', p: 0.3 },
+    { k: 'banque', t: 'Envoyé aux banques', s: 'Banques', p: 0.5 },
+    { k: 'accord', t: 'Accord de principe', s: 'Accord', p: 0.65 },
+    { k: 'offre', t: 'Offre de prêt émise', s: 'Offre', p: 0.8 },
+    { k: 'signature', t: 'Signé chez le notaire', s: 'Signé', p: 0.95 },
+    { k: 'encaisse', t: 'Commission encaissée', s: 'Encaissé', p: 1 },
+    { k: 'perdu', t: 'Perdu', s: 'Perdu', p: 0 }
+  ];
+  const STAGE = {}; STAGES.forEach((s, i) => { STAGE[s.k] = Object.assign({ i }, s); });
+  const PIPE_N = 6; // étapes ouvertes, avant « encaissée »
+  const PIPE_C = '#1aa9b4';
+  const inPipe = x => !!(x && STAGE[x.stage] && STAGE[x.stage].i < PIPE_N && x.status !== 'termine');
+  const pipeW = x => (inPipe(x) && x.comm > 0 ? Math.round(x.comm * STAGE[x.stage].p) : 0);
+  const pipeCovered = x => S.data.attendus.some(a => a.status === 'open' && a.dossierId === x.id && a.amount > 0);
+  const stageOpacity = i => (0.4 + 0.6 * Math.min(i, PIPE_N - 1) / (PIPE_N - 1)).toFixed(2);
+  function stageFind(v) { if (!v) return null; const n = norm(v); const s = STAGES.find(y => y.k === n || norm(y.t) === n || norm(y.s) === n); return s ? s.k : null; }
+  const commCat = () => S.data.categories.find(c => c.kind === 'in' && /commission|honoraire|courtage/.test(norm(c.name))) || null;
+  const pctTxt = p => Math.round(p * 100) + ' %';
+  const monthShort = mk => `${monthLabel(mk, true).replace('.', '')} ${mk.slice(0, 4)}`;
+
+  function setStage(x, k) {
+    if (!x || S.ro || !STAGE[k] || x.stage === k) return;
+    if (k === 'encaisse') { encaisseSheet(x); return; }
+    const prev = x.stage || '', prevStatus = x.status;
+    x.stage = k; if (k !== 'perdu' && x.status === 'termine') x.status = 'actif';
+    const e = { id: uid(), date: todayISO(), text: 'Étape : ' + STAGE[k].t, private: false, at: Date.now() };
+    (x.journal = x.journal || []).push(e); x.updated = Date.now(); persist(); render();
+    toast('Étape : ' + STAGE[k].t, 'Annuler', () => { x.stage = prev; x.status = prevStatus; x.journal = x.journal.filter(y => y.id !== e.id); persist(); render(); });
+  }
+  function nextStage(x) {
+    if (!x) return; const st = STAGE[x.stage];
+    setStage(x, !st || x.stage === 'perdu' ? 'contact' : STAGES[Math.min(st.i + 1, PIPE_N)].k);
+  }
+  function encaisseSheet(x) {
+    if (!x || S.ro) return;
+    const atts = S.data.attendus.filter(a => a.status === 'open' && a.dossierId === x.id && a.amount > 0);
+    const cc = commCat();
+    const fields = [
+      { id: 'amount', type: 'amount', label: 'Montant reçu', value: x.comm || sum(atts.map(a => a.amount)) || null },
+      { id: 'date', type: 'date', label: 'Date', value: todayISO() },
+      { id: 'label', label: 'Libellé', value: 'Commission ' + x.name },
+      { id: 'categoryId', type: 'select', label: 'Catégorie', options: cc ? catOptions(true) : [{ v: '__new', t: 'Commissions (nouvelle catégorie)' }].concat(catOptions(true)), value: cc ? cc.id : '__new' }
+    ];
+    if (atts.length) fields.push({ id: 'closeAtt', type: 'checkbox', label: atts.length > 1 ? `Clore les ${atts.length} attendus du dossier, sans créer d'autre opération` : `Clore l'attendu « ${atts[0].label} », sans créer d'autre opération`, value: true });
+    fields.push({ id: 'done', type: 'checkbox', label: 'Classer le dossier en terminé', value: true });
+    formSheet({
+      title: 'Commission encaissée', focus: 'amount',
+      intro: `<div class="note">${esc(x.name)} passe à « Commission encaissée » : l'opération est ajoutée au pôle ${esc(poleName(x.poleId))}, rangée dans le dossier.</div>`,
+      fields,
+      onSave: v => {
+        if (!v.amount) return 'Indique le montant reçu';
+        let cid = v.categoryId || null;
+        if (cid === '__new') { const c = { id: uid(), name: 'Commissions', kind: 'in' }; S.data.categories.push(c); cid = c.id; }
+        const amt = Math.abs(v.amount);
+        S.data.ops.push({ id: uid(), date: v.date || todayISO(), amount: amt, poleId: x.poleId, categoryId: cid, dossierId: x.id, label: v.label || 'Commission ' + x.name, note: '', src: 'manual', pending: false, created: Date.now() });
+        if (v.closeAtt) for (const a of atts) { a.status = 'done'; a.doneAt = todayISO(); a.note = [a.note, 'Clos à l\'encaissement de la commission'].filter(Boolean).join(' · '); }
+        x.stage = 'encaisse'; x.commPaid = amt; if (v.done) x.status = 'termine';
+        (x.journal = x.journal || []).push({ id: uid(), date: v.date || todayISO(), text: 'Commission encaissée : ' + eur0(amt), private: false, at: Date.now() });
+        x.updated = Date.now(); persist(); toast('Commission ajoutée au pôle');
+      }
+    });
+  }
+
+  // Bloc « Avancement » sur la page d'un dossier client
+  function pipeBlock(x) {
+    if (x.kind !== 'client' && !x.stage) return '';
+    const st = STAGE[x.stage], lost = x.stage === 'perdu';
+    let h = `<section class="panel pipe${lost ? ' lost' : ''}"><div class="ph"><h2>Avancement</h2><small>${st ? esc(st.t) + (inPipe(x) ? ' · ' + pctTxt(st.p) + ' de chances' : '') : 'pas encore suivi'}</small></div>`;
+    h += `<div class="stepper">${STAGES.slice(0, PIPE_N + 1).map((s, i) => { const cur = st && st.i === i, done = st && !lost && st.i > i; return `<button class="stp${done ? ' done' : ''}${cur ? ' cur' : ''}" data-act="dos-stage" data-id="${esc(x.id)}" data-v="${s.k}" aria-label="${esc(s.t)}"${cur ? ' aria-current="step"' : ''}><i></i><span>${esc(s.s)}</span></button>`; }).join('')}</div>`;
+    if (x.comm) h += `<div class="pinfo"><div><span>Commission</span><b class="amt">${eur0(x.comm)}</b></div><div><span>Prévue</span><b>${x.commDate ? esc(monthShort(x.commDate)) : '—'}</b></div><div><span>Pondérée</span><b class="amt pipc">${inPipe(x) ? eur0(pipeW(x)) : '—'}</b></div></div>`;
+    else if (!lost && x.stage !== 'encaisse') h += `<p class="small mut pnote">Indique la commission attendue (Modifier le dossier) : elle entrera dans le prévisionnel, pondérée par l'étape.</p>`;
+    if (inPipe(x) && x.comm && pipeCovered(x)) h += `<p class="small mut pnote">Un attendu de ce dossier est déjà ouvert : c'est lui qui compte dans le prévisionnel, pas la commission pondérée.</p>`;
+    if (x.stage === 'encaisse') h += `<p class="small mut pnote">${x.commPaid ? 'Commission encaissée : ' + eur0(x.commPaid) + '.' : 'Commission encaissée.'}</p>`;
+    else {
+      const nx = !st || lost ? STAGE.contact : STAGES[Math.min(st.i + 1, PIPE_N)];
+      const lab = lost ? 'Relancer le dossier' : !st ? 'Commencer le suivi' : nx.k === 'encaisse' ? 'Commission encaissée' : 'Suivante : ' + nx.s;
+      h += `<div class="actrow${st && !lost ? '' : ' one'}"><button class="btn primary" data-act="dos-step" data-id="${esc(x.id)}">${esc(lab)}</button>${st && !lost ? `<button class="btn" data-act="dos-stage" data-id="${esc(x.id)}" data-v="perdu">Perdu</button>` : ''}</div>`;
+    }
+    return h + '</section>';
+  }
+
+  // Panneau « Suivi des dossiers » d'un pôle : l'entonnoir des dossiers clients
+  function pipePanel(p) {
+    const all = S.data.dossiers.filter(x => x.poleId === p.id && (x.kind === 'client' || x.stage));
+    if (!all.length) return '';
+    const live = all.filter(inPipe).sort((a, b) => STAGE[b.stage].i - STAGE[a.stage].i || (a.commDate || '9999').localeCompare(b.commDate || '9999') || a.name.localeCompare(b.name));
+    const pot = sum(live.map(x => x.comm || 0)), w = sum(live.map(pipeW));
+    const ids = new Set(all.map(x => x.id)), since = addMonths(curMonth(), -11) + '-01';
+    const got = sum(S.data.ops.filter(o => !o.pending && o.amount > 0 && o.date >= since && ids.has(o.dossierId)).map(o => o.amount));
+    const lost = all.filter(x => x.stage === 'perdu').length, none = all.filter(x => !x.stage && x.status !== 'termine').length;
+    let h = `<section class="panel"><div class="ph"><h2>Suivi des dossiers</h2><button class="lnk" data-act="dos-add" data-id="${esc(p.id)}">Ajouter</button></div>`;
+    h += `<div class="kpis"><div class="kpi"><span>En cours</span><b>${live.length}</b></div><div class="kpi"><span>Pondéré</span><b class="amt pipc">${eur0(w)}</b></div><div class="kpi"><span>Si tout signe</span><b class="amt">${eur0(pot)}</b></div></div>`;
+    const byS = STAGES.slice(0, PIPE_N).map(s => { const xs = live.filter(x => x.stage === s.k); return { s, n: xs.length, v: sum(xs.map(x => x.comm || 0)) }; });
+    const mx = Math.max(1, ...byS.map(b => b.v));
+    h += `<div class="funnel" role="list" aria-label="Dossiers par étape">${byS.map((b, i) => `<div class="fun${b.n ? '' : ' nil'}" role="listitem"><span>${esc(b.s.s)}</span><div class="fbar"><i style="width:${b.n ? Math.max(3, b.v / mx * 100).toFixed(1) : 0}%;opacity:${stageOpacity(i)}"></i></div><b class="amt">${b.n ? `${b.n} · ${eur0(b.v)}` : '—'}</b></div>`).join('')}</div>`;
+    h += live.length ? live.map(pipeRow).join('') : '<div class="empty">Aucun dossier en cours. Ouvre un dossier client et touche une étape.</div>';
+    const foot = [got ? `Encaissé sur 12 mois : ${eur0(got)}` : '', lost ? `${lost} perdu${lost > 1 ? 's' : ''}` : '', none ? `${none} dossier${none > 1 ? 's' : ''} client sans étape` : ''].filter(Boolean);
+    if (foot.length) h += `<p class="small mut" style="margin:8px 0 0">${esc(foot.join(' · '))}</p>`;
+    return h + '</section>';
+  }
+  function pipeRow(x) {
+    const st = STAGE[x.stage], late = nextDue(x);
+    const sub = [x.comm ? eur0(x.comm) : 'commission à préciser', x.commDate ? monthShort(x.commDate) : 'sans date', pctTxt(st.p)].filter(Boolean).join(' · ');
+    const nx = x.next && x.next.text ? `${x.next.date ? dateLabel(x.next.date, true) + ' : ' : ''}${x.next.text}` : '';
+    return `<div class="li tap" data-act="dos-open" data-id="${esc(x.id)}"><span class="stg" style="--o:${stageOpacity(st.i)}">${esc(st.s)}</span><div class="t"><b>${esc(x.name)}${x.private ? ' ' + lockMini : ''}</b><small>${esc(sub)}</small>${nx ? `<small class="${late ? 'neg' : 'attc'}">${late ? 'À faire' : 'Ensuite'} · ${esc(nx)}</small>` : ''}</div><div class="r">${x.comm ? `<div class="amt pipc">+${eur0(pipeW(x))}</div><small class="mut">pondéré</small>` : ''}</div></div>`;
+  }
+
+  // ---------- Prévisionnel : ce qui va tomber sur les 12 prochains mois ----------
+  // Couleurs par source, vérifiées pour le daltonisme sur le fond sombre
+  const FC_SRC = { rec: { t: 'Récurrents', s: 'récurrents', c: '#5f86ff' }, att: { t: 'Attendus', s: 'attendus', c: '#c98d1e' }, dos: { t: 'Dossiers en cours', s: 'dossiers', c: PIPE_C }, sim: { t: 'Simulations', s: 'simulations', c: '#a86ff0' } };
+  const FC_KEYS = ['rec', 'att', 'dos', 'sim'];
+  function forecast(pid, f) {
+    f = f || 1; const m0 = curMonth(), N = 12, today = todayISO(), items = [];
+    const idxOf = mk => { const k = monthsBetween(m0, mk); return k < 0 ? 0 : k < N ? k : null; };
+    // Récurrents pas encore générés (le mois en cours l'est déjà, en opérations)
+    for (const r of S.data.recurring) {
+      if (!r.active || !r.amount || (pid && r.poleId !== pid)) continue;
+      for (let k = 0; k < N; k++) {
+        const mk = addMonths(m0, k);
+        if (r.startMonth && mk < r.startMonth) continue; if (r.endMonth && mk > r.endMonth) break; if (r.lastMonth && mk <= r.lastMonth) continue;
+        items.push({ src: 'rec', m: k, amount: r.amount, poleId: r.poleId, cat: r.categoryId || null, dos: r.dossierId || null });
+      }
+    }
+    // Récurrents du mois, encore à valider et pas encore passés
+    for (const o of S.data.ops) if (o.pending && o.src === 'rec' && o.date > today && (!pid || o.poleId === pid)) { const k = idxOf(o.date.slice(0, 7)); if (k !== null) items.push({ src: 'rec', m: k, amount: o.amount, poleId: o.poleId, cat: o.categoryId || null, dos: o.dossierId || null }); }
+    // Attendus ouverts : en retard, ils comptent ce mois-ci
+    for (const a of S.data.attendus) {
+      if (a.status !== 'open' || !a.amount || (pid && a.poleId !== pid)) continue;
+      const k = a.date ? idxOf(a.date.slice(0, 7)) : -1; if (k === null) continue;
+      items.push({ src: 'att', m: k, amount: a.amount, poleId: a.poleId, cat: a.categoryId || null, dos: a.dossierId || null, late: !!a.date && a.date < today });
+    }
+    // Dossiers clients en cours : commission × chance de l'étape (sauf si un attendu la porte déjà)
+    const cc = commCat();
+    for (const x of S.data.dossiers) {
+      if ((pid && x.poleId !== pid) || !inPipe(x) || !(x.comm > 0) || pipeCovered(x)) continue;
+      const v = Math.round(x.comm * STAGE[x.stage].p * f); if (!v) continue;
+      const k = x.commDate ? idxOf(x.commDate) : -1; if (k === null) continue;
+      items.push({ src: 'dos', m: k, amount: v, poleId: x.poleId, cat: cc ? cc.id : null, dos: x.id });
+    }
+    // Simulations cochées « dans le prévisionnel » (pas celles déjà passées en attendus)
+    for (const s of S.data.sims) {
+      if (!s.inForecast || s.committed || (pid && s.poleId !== pid) || !s.start) continue;
+      const k0 = monthsBetween(m0, s.start);
+      for (const l of s.lines || []) {
+        if (!l.amount) continue;
+        const amt = l.amount > 0 ? Math.round(l.amount * f) : l.amount, c = Math.min(600, Math.max(1, l.count || 1));
+        const step = l.kind === 'yearly' ? 12 : 1, n = l.kind === 'once' ? 1 : c;
+        for (let q = 0; q < n; q++) { const k = k0 + (l.month || 0) + q * step; if (k >= N) break; if (k >= 0) items.push({ src: 'sim', m: k, amount: amt, poleId: s.poleId, cat: l.categoryId || null, dos: s.dossierId || null, sim: s.id }); }
+      }
+    }
+    const months = Array.from({ length: N }, (_, k) => { const b = { m: addMonths(m0, k), net: 0 }; for (const s of FC_KEYS) b[s] = [0, 0]; return b; });
+    const und = { att: 0, dos: 0, natt: 0, ndos: 0 }; let late = 0;
+    for (const it of items) {
+      if (it.m < 0) { und[it.src] += it.amount; und['n' + it.src]++; continue; }
+      const b = months[it.m]; b[it.src][it.amount > 0 ? 0 : 1] += it.amount; b.net += it.amount;
+      if (it.late) late += it.amount;
+    }
+    const dated = items.filter(i => i.m >= 0);
+    const inn = sum(dated.filter(i => i.amount > 0).map(i => i.amount)), out = sum(dated.filter(i => i.amount < 0).map(i => i.amount));
+    // Trésorerie de départ : dernier solde + opérations saisies depuis (un seul pôle à la fois)
+    let start = 0, hasStart = false, since = null;
+    if (pid) {
+      const s = lastSolde(pid, m0);
+      if (s) { hasStart = true; since = s.month; const from = addMonths(s.month, 1) + '-01'; start = s.amount + sum(S.data.ops.filter(o => !o.pending && o.poleId === pid && o.date >= from && o.date <= today).map(o => o.amount)); }
+    }
+    let cum = start; const cums = months.map(b => (cum += b.net));
+    return { m0, N, items, months, und, late, inn, out, net: inn + out, start, hasStart, since, cums };
+  }
+  function fcChart(fc) {
+    const W = 340, H = 170, top = 8, bot = 20, ph = H - top - bot, bw = W / fc.N, w = bw * 0.56;
+    const pos = fc.months.map(b => sum(FC_KEYS.map(k => b[k][0]))), neg = fc.months.map(b => -sum(FC_KEYS.map(k => b[k][1])));
+    const mp = Math.max(0, ...pos), mn = Math.max(0, ...neg), sc = ph / ((mp + mn) || 1), mid = top + mp * sc;
+    const tid = 'tip' + uid();
+    let s = `<div class="tipline amt" id="${tid}">Touchez un mois pour le détail.</div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prévisionnel des 12 prochains mois, par source">`;
+    s += `<line x1="0" x2="${W}" y1="${mid.toFixed(1)}" y2="${mid.toFixed(1)}" stroke="rgba(150,170,255,.22)"/>`;
+    fc.months.forEach((b, i) => {
+      const bx = (i * bw + (bw - w) / 2).toFixed(1); let yu = mid - 1, yd = mid + 1, up = false, dn = false;
+      for (const k of FC_KEYS) {
+        const hp = b[k][0] * sc;
+        if (hp > 0.3) { const g = up ? 2 : 0, hh = Math.max(0.8, hp - g); s += `<rect x="${bx}" y="${(yu - g - hh).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${FC_SRC[k].c}"/>`; yu -= hp; up = true; }
+        const hn = -b[k][1] * sc;
+        if (hn > 0.3) { const g = dn ? 2 : 0, hh = Math.max(0.8, hn - g); s += `<rect x="${bx}" y="${(yd + g).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${FC_SRC[k].c}"/>`; yd += hn; dn = true; }
+      }
+      if (b.net && (up || dn)) s += `<circle cx="${(i * bw + bw / 2).toFixed(1)}" cy="${(mid - b.net * sc).toFixed(1)}" r="3" fill="#e9edff" stroke="#0f1530" stroke-width="2"/>`;
+      s += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9.5" fill="${i ? '#5f6893' : '#8e97bd'}">${esc(monthLabel(b.m, true).replace('.', '').slice(0, 4))}</text>`;
+      const parts = FC_KEYS.filter(k => b[k][0] || b[k][1]).map(k => `${FC_SRC[k].s} ${eur0(b[k][0] + b[k][1], true)}`);
+      const tip = `${cap(monthLabel(b.m))}${i ? '' : ' (reste du mois)'} : net ${eur0(b.net, true)}${parts.length ? ' · ' + parts.join(' · ') : ''}`;
+      s += `<rect class="hit" x="${(i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" data-act="tip" data-t="${esc(tid)}" data-tip="${esc(tip)}"/>`;
+    });
+    const used = FC_KEYS.filter(k => fc.months.some(b => b[k][0] || b[k][1]));
+    return s + `</svg><div class="legend">${used.map(k => `<span><i style="background:${FC_SRC[k].c}"></i>${esc(FC_SRC[k].t)}</span>`).join('')}<span><i style="background:#e9edff;border-radius:50%"></i>Net</span></div>`;
+  }
+  function tresoChart(fc) {
+    const W = 340, H = 96, top = 10, bot = 18, ph = H - top - bot;
+    const pts = [fc.start].concat(fc.cums), n = pts.length;
+    const lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), span = (hi - lo) || 1;
+    const X = i => 8 + i * (W - 16) / (n - 1), Y = v => top + (hi - v) / span * ph;
+    const path = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+    let low = 0; pts.forEach((v, i) => { if (v < pts[low]) low = i; });
+    const end = pts[n - 1], lastM = fc.months[fc.N - 1].m, tid = 'tip' + uid();
+    const mLab = i => (i ? `fin ${monthLabel(fc.months[i - 1].m)}` : "aujourd'hui");
+    let s = `<div class="tipline amt" id="${tid}">${esc(`${cap(mLab(0))} ${eur0(fc.start)} → ${mLab(n - 1)} ${eur0(end)}${low > 0 && pts[low] < fc.start ? ` · point bas ${eur0(pts[low])}, ${mLab(low)}` : ''}`)}</div>`;
+    s += `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trésorerie prévue sur 12 mois"><defs><linearGradient id="${tid}g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5ee1ff" stop-opacity=".28"/><stop offset="1" stop-color="#5ee1ff" stop-opacity="0"/></linearGradient></defs>`;
+    if (lo < 0 && hi > 0) s += `<line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#ff6b8b" stroke-opacity=".55" stroke-dasharray="3 4"/>`;
+    s += `<path d="${path} L${X(n - 1).toFixed(1)} ${(top + ph).toFixed(1)} L${X(0).toFixed(1)} ${(top + ph).toFixed(1)}Z" fill="url(#${tid}g)"/><path d="${path}" fill="none" stroke="#5ee1ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<circle cx="${X(0).toFixed(1)}" cy="${Y(fc.start).toFixed(1)}" r="3.5" fill="#0f1530" stroke="#5ee1ff" stroke-width="2"/>`;
+    if (low > 0 && low < n - 1) s += `<circle cx="${X(low).toFixed(1)}" cy="${Y(pts[low]).toFixed(1)}" r="4" fill="${pts[low] < 0 ? '#ff6b8b' : '#5ee1ff'}" stroke="#0f1530" stroke-width="2"/>`;
+    s += `<circle cx="${X(n - 1).toFixed(1)}" cy="${Y(end).toFixed(1)}" r="4" fill="${end < 0 ? '#ff6b8b' : '#5ee1ff'}" stroke="#0f1530" stroke-width="2"/>`;
+    s += `<text x="${X(0).toFixed(1)}" y="${H - 3}" font-size="9.5" fill="#5f6893">auj.</text><text x="${X(n - 1).toFixed(1)}" y="${H - 3}" text-anchor="end" font-size="9.5" fill="#5f6893">${esc(monthShort(lastM))}</text>`;
+    const hw = (W - 16) / (n - 1);
+    pts.forEach((v, i) => { s += `<rect class="hit" x="${Math.max(0, X(i) - hw / 2).toFixed(1)}" y="0" width="${hw.toFixed(1)}" height="${H}" data-act="tip" data-t="${esc(tid)}" data-tip="${esc(`${cap(mLab(i))} : ${eur0(v)}`)}"/>`; });
+    return s + `</svg><p class="small mut fcnote">Départ : solde de ${esc(monthShort(fc.since))}, plus les opérations saisies depuis.</p>`;
+  }
+  function fcGroups(fc, by) {
+    const g = new Map();
+    for (const it of fc.items) {
+      if (it.m < 0) continue;
+      let key, name, act = '', id = '', col = '';
+      if (by === 'pole') { const p = pole(it.poleId); key = 'p' + (it.poleId || ''); name = p ? p.name : 'Sans pôle'; if (p) { act = 'pole-open'; id = p.id; col = safeColor(p.color); } }
+      else if (by === 'cat') { key = 'c' + (it.cat || (it.src === 'dos' ? '#dos' : '')); name = it.cat ? catName(it.cat) : it.src === 'dos' ? 'Commissions des dossiers en cours' : 'Sans catégorie'; }
+      else {
+        const x = it.dos && dossier(it.dos), sm = it.sim && simOf(it.sim);
+        if (x) { key = 'd' + x.id; name = x.name; act = 'dos-open'; id = x.id; }
+        else if (sm) { key = 's' + sm.id; name = sm.name; act = 'sim-open'; id = sm.id; }
+        else { key = 'x' + it.src; name = it.src === 'rec' ? 'Récurrents hors dossier' : 'Attendus hors dossier'; }
+      }
+      if (!g.has(key)) g.set(key, { name, act, id, col, net: 0, src: { rec: 0, att: 0, dos: 0, sim: 0 } });
+      const e = g.get(key); e.net += it.amount; e.src[it.src] += it.amount;
+    }
+    return [...g.values()].filter(e => FC_KEYS.some(k => e.src[k])).sort((a, b) => Math.abs(b.net) - Math.abs(a.net) || a.name.localeCompare(b.name));
+  }
+  function fcRow(e, mx) {
+    const used = FC_KEYS.filter(k => e.src[k]);
+    const sub = used.map(k => `${FC_SRC[k].s} ${eur0(e.src[k], true)}`).join(' · ');
+    const bar = used.map(k => `<i style="width:${(Math.abs(e.src[k]) / mx * 100).toFixed(1)}%;background:${FC_SRC[k].c}"></i>`).join('');
+    return `<div class="li${e.act ? ' tap' : ''}"${e.act ? ` data-act="${e.act}" data-id="${esc(e.id)}"` : ''}>${e.col ? `<span class="dot" style="background:${e.col}"></span>` : ''}<div class="t"><b>${esc(e.name)}</b><small>${esc(sub)}</small><div class="cbar st">${bar}</div></div><div class="r"><div class="amt ${cls(e.net)}">${eur0(e.net, true)}</div></div></div>`;
+  }
+  // Panneau « Flux » : passé (réalisé) ou à venir (prévisionnel)
+  function fcPanel(pid) {
+    const mode = S.fluxMode || 'next';
+    const seg = `<div class="seg mini"><button data-act="flux-mode" data-v="past" class="${mode === 'past' ? 'on' : ''}">Passé</button><button data-act="flux-mode" data-v="next" class="${mode === 'next' ? 'on' : ''}">À venir</button></div>`;
+    if (mode === 'past') return `<section class="panel"><div class="ph"><h2>Flux sur 12 mois</h2>${seg}</div>${fluxChart(pid)}</section>`;
+    const f = S.fcFactor || 1, fc = forecast(pid, f);
+    let h = `<section class="panel fcp"><div class="ph"><h2>Prévisionnel 12 mois</h2>${seg}</div>`;
+    h += `<div class="seg wide sm"><button data-act="fc-factor" data-v="0.8" class="${f === 0.8 ? 'on' : ''}">Prudent</button><button data-act="fc-factor" data-v="1" class="${f === 1 ? 'on' : ''}">Base</button><button data-act="fc-factor" data-v="1.2" class="${f === 1.2 ? 'on' : ''}">Optimiste</button></div>`;
+    if (!fc.items.length) return h + `<div class="empty">Rien de prévu sur les 12 prochains mois. Ajoute des récurrents ou des attendus datés, donne une commission à tes dossiers clients, ou intègre une simulation.</div></section>`;
+    h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(fc.inn)}</b></div><div class="kpi"><span>Sorties</span><b class="amt neg">${minus0(-fc.out)}</b></div><div class="kpi"><span>Net</span><b class="amt ${cls(fc.net)}">${eur0(fc.net, true)}</b></div></div>`;
+    h += fcChart(fc);
+    const notes = [];
+    if (fc.late) notes.push(`Les attendus en retard (${eur0(fc.late, true)}) comptent sur ce mois-ci.`);
+    if (fc.und.natt || fc.und.ndos) notes.push(`Pas encore datés, donc hors barres : ${[fc.und.natt ? `${fc.und.natt} attendu${fc.und.natt > 1 ? 's' : ''} (${eur0(fc.und.att, true)})` : '', fc.und.ndos ? `${fc.und.ndos} dossier${fc.und.ndos > 1 ? 's' : ''} en cours (${eur0(fc.und.dos, true)} pondérés)` : ''].filter(Boolean).join(' et ')}.`);
+    if (f !== 1) notes.push(`Le scénario ${f < 1 ? 'prudent retire' : 'optimiste ajoute'} 20 % aux entrées des dossiers en cours et des simulations. Récurrents et attendus restent tels quels.`);
+    if (notes.length) h += `<p class="small mut fcnote">${esc(notes.join(' '))}</p>`;
+    if (pid) h += `<div class="lbl">Trésorerie prévue</div>` + (fc.hasStart ? tresoChart(fc) : `<div class="li"><div class="t"><b>Pas encore de solde</b><small>Renseigne le solde du compte pour voir la caisse mois par mois.</small></div><button class="btn sm" data-act="solde-add" data-id="${esc(pid)}">Solde</button></div>`);
+    else h += `<p class="small mut fcnote">La trésorerie prévue se lit pôle par pôle : chaque structure a sa propre caisse.</p>`;
+    const modes = pid ? [['projet', 'Par projet'], ['cat', 'Par catégorie']] : [['pole', 'Par pôle'], ['projet', 'Par projet'], ['cat', 'Par catégorie']];
+    const bk = pid ? 'fcByP' : 'fcByG'; let by = S[bk] || modes[0][0]; if (!modes.some(m => m[0] === by)) by = modes[0][0];
+    const gs = fcGroups(fc, by), mx = Math.max(1, ...gs.map(e => sum(FC_KEYS.map(k => Math.abs(e.src[k])))));
+    h += `<div class="lbl">D'où ça vient</div><div class="seg wide sm">${modes.map(([k, t]) => `<button data-act="fc-by" data-k="${bk}" data-v="${k}" class="${by === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    h += gs.slice(0, 8).map(e => fcRow(e, mx)).join('');
+    if (gs.length > 8) { const rest = gs.slice(8); h += `<p class="small mut">Et ${rest.length} autre${rest.length > 1 ? 's' : ''} : ${eur0(sum(rest.map(e => e.net)), true)}.</p>`; }
+    return h + '</section>';
+  }
+
   const VIEWS = { map: vMap, galaxy: vGalaxy, today: vToday, search: vSearch, dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
 
   // ================= Actions =================
@@ -2916,6 +3246,12 @@ body.ro .pmap .mnode.add,body.ro [data-act=br-add],body.ro [data-act=map-addlink
     'dos-edit': t => editDossier(dossier(t.dataset.id)),
     'dos-next': t => editNext(dossier(t.dataset.id)),
     'dos-next-done': t => nextDone(dossier(t.dataset.id)),
+    'dos-stage': t => { const x = dossier(t.dataset.id); if (x && x.stage !== t.dataset.v) setStage(x, t.dataset.v); },
+    'dos-step': t => nextStage(dossier(t.dataset.id)),
+    'flux-mode': t => { S.fluxMode = t.dataset.v; render(); },
+    'fc-factor': t => { S.fcFactor = Number(t.dataset.v); render(); },
+    'fc-by': t => { S[t.dataset.k === 'fcByG' ? 'fcByG' : 'fcByP'] = t.dataset.v; render(); },
+    'sim-fc': t => { const s = simOf(t.dataset.id); if (!s || s.committed || S.ro) return; s.inForecast = !s.inForecast; s.updated = Date.now(); persist(); render(); toast(s.inForecast ? 'Comptée dans le prévisionnel' : 'Retirée du prévisionnel'); },
     'jr-add': t => editJournal(dossier(t.dataset.id), null),
     'jr-edit': t => { const x = dossier(t.dataset.id); if (x) editJournal(x, (x.journal || []).find(e => e.id === t.dataset.e)); },
     'brief-acts': () => openSheet(`<h2>Actions à faire</h2>${S.data.dossiers.filter(nextDue).map(dossierRow).join('') || '<p class="mut">Rien pour aujourd\'hui.</p>'}`),
