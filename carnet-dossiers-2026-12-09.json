@@ -1,0 +1,78 @@
+{
+ "format": "carnet",
+ "version": 2,
+ "type": "fiche",
+ "note": "Crée tes premiers dossiers et range dedans les lignes déjà présentes. Aucune opération ni aucun attendu n'est remplacé.",
+ "dossiers": [
+  {
+   "pole": "sasu",
+   "name": "Trading TopStep",
+   "kind": "activite",
+   "note": "Gains de prop firm (payouts) et frais TopStep. Les payouts restent dans la société."
+  },
+  {
+   "pole": "sasu",
+   "name": "Factures conseil",
+   "kind": "activite",
+   "note": "Conseil facturé par Signes Capital (ex. facture SC100052)."
+  },
+  {
+   "pole": "sasu",
+   "name": "Xenia",
+   "kind": "participation",
+   "forme": "SAS",
+   "pct": 50,
+   "note": "Gestion des colocations de Brest, avec Hugo. Parts rachetées à Morgane en décembre 2025."
+  },
+  {
+   "pole": "sasu",
+   "name": "Société de courtage",
+   "kind": "participation",
+   "forme": "SASU",
+   "pct": null,
+   "status": "idee",
+   "note": "Signes Capital doit y prendre une part.",
+   "next": {
+    "text": "Fixer la part que Signes Capital va prendre",
+    "date": ""
+   }
+  },
+  {
+   "pole": "court",
+   "name": "Dentiste",
+   "kind": "client",
+   "note": "Client suivi de près : note les échanges et les dates dans le journal."
+  }
+ ],
+ "assign": [
+  {
+   "pole": "sasu",
+   "dossier": "Trading TopStep",
+   "category": "Payouts trading"
+  },
+  {
+   "pole": "sasu",
+   "dossier": "Trading TopStep",
+   "category": "Frais de trading"
+  },
+  {
+   "pole": "sasu",
+   "dossier": "Factures conseil",
+   "category": "Conseil et prestations"
+  },
+  {
+   "pole": "sasu",
+   "dossier": "Xenia",
+   "match": "Parts de Xenia"
+  }
+ ],
+ "reperes": [
+  {
+   "pole": "sasu",
+   "key": "sc-siege-2027",
+   "title": "Adresse du siège",
+   "until": "2027-02-28",
+   "text": "Tu n'auras plus accès à la boîte aux lettres du siège à partir du 14/01/2027. Transfert de siège à prévoir : décision selon tes statuts, annonce légale, puis formalité au guichet unique."
+  }
+ ]
+}

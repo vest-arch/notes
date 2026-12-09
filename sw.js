@@ -1,5 +1,5 @@
 // Carnet : met l'app en cache pour qu'elle marche hors ligne. Ne touche jamais aux données.
-const CACHE = 'carnet-2.3.0';
+const CACHE = 'carnet-2.5.0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
