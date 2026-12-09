@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y/1or9DtOpdEVEM5goXzeZtM8mmjf9bOZrCRmLN5224='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j61nzbGm4A86bx4xGTSkd/M+WxQILOc+WIIg2Ln59ys='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e1013">
@@ -461,6 +461,40 @@ body.ro [data-act=ent-add],body.ro [data-act=ent-edit],body.ro [data-act=flow-ad
 .agk.ech.verif{color:var(--att)}
 #qa-mode button{padding:9px 4px;font-size:12.5px}
 body.ro .qrap{display:none!important}
+/* ---------- flux : focus sur une structure ---------- */
+.orgmap .onode.dim{opacity:.32}
+.orgmap .onode.sel rect{stroke-width:2.6;filter:drop-shadow(0 0 8px rgba(94,225,255,.45))}
+.orgmap .oflow.fin rect{stroke:rgba(69,227,161,.7)}
+.orgmap .oflow.fin text{fill:#a8f5d2}
+.orgmap .oflow.fout rect{stroke:rgba(255,107,139,.7)}
+.orgmap .oflow.fout text{fill:#ffc2cf}
+.orgmap .oflow text{font-size:9.4px}
+.orgmap .fpath.on{animation:fdraw .5s ease-out}
+@keyframes fdraw{from{stroke-dashoffset:60;opacity:.2}to{stroke-dashoffset:0;opacity:1}}
+.ocap .lgk{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin:0 5px 0 2px}
+.ocap .lgk.kin{background:#45e3a1}
+.ocap .lgk.kout{background:#ff6b8b;margin-left:8px}
+.fdot{flex:0 0 auto;width:10px;height:10px;border-radius:50%}
+.fdot.fin{background:#45e3a1}
+.fdot.fout{background:#ff6b8b}
+.farr{font-weight:400;color:var(--ink2);font-size:13px}
+.focus .lbl:first-of-type{margin-top:0}
+/* ---------- objectifs ---------- */
+.ggrid{display:grid;grid-template-columns:1fr;gap:4px}
+.gcard{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.gcard:first-child{border-top:0}
+.gcard .t{min-width:0;display:flex;flex-direction:column}
+.gcard .t b{font-size:14.5px;font-weight:600}
+.gcard .t small{font-size:12.5px;color:var(--ink2)}
+.gcard .t small.pos{color:var(--in)}
+.gcard .t small.neg{color:var(--out)}
+.gring{flex:0 0 auto}
+.gring .garc{animation:gfill .9s cubic-bezier(.2,.7,.2,1)}
+@keyframes gfill{from{stroke-dasharray:0 200}}
+.goaladd{margin-bottom:14px}
+@media (min-width:900px){.ggrid{grid-template-columns:1fr 1fr;column-gap:20px}.gcard:nth-child(2){border-top:0}}
+@media (prefers-reduced-motion:reduce){.gring .garc,.orgmap .fpath.on{animation:none}}
+body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
 
 </style>
 </head>
@@ -471,7 +505,7 @@ body.ro .qrap{display:none!important}
 <script>'use strict';
 (() => {
   // ================= Constantes =================
-  const APP_VERSION = '3.0';
+  const APP_VERSION = '3.1';
   const DB_NAME = 'carnet';
   const STORE = 'kv';
   const DEMO = false; /*__DEMO_FLAG__*/
@@ -650,14 +684,14 @@ body.ro .qrap{display:none!important}
       categories: DEFAULT_CATEGORIES.map(([name, kind]) => ({ id: uid(), name, kind })),
       assetTypes: DEFAULT_ASSET_TYPES.map(name => ({ id: uid(), name })),
       ops: [], attendus: [], soldes: [], rules: [], recurring: [], assets: [], debts: [], fiches: [],
-      notebooks: ['Appels', 'Idées', 'En vrac'].map(name => ({ id: uid(), name })), notes: [], sims: [], dossiers: [], reperes: [], entities: [], flows: [], echeances: []
+      notebooks: ['Appels', 'Idées', 'En vrac'].map(name => ({ id: uid(), name })), notes: [], sims: [], dossiers: [], reperes: [], entities: [], flows: [], echeances: [], goals: []
     };
   }
   function normalize(d) {
     const e = emptyData();
     d = d && typeof d === 'object' ? d : e;
     d.settings = Object.assign({}, e.settings, d.settings || {});
-    for (const k of ['poles', 'categories', 'assetTypes', 'ops', 'attendus', 'soldes', 'rules', 'recurring', 'assets', 'debts', 'fiches', 'notebooks', 'notes', 'sims', 'dossiers', 'reperes', 'entities', 'flows', 'echeances']) if (!Array.isArray(d[k])) d[k] = e[k];
+    for (const k of ['poles', 'categories', 'assetTypes', 'ops', 'attendus', 'soldes', 'rules', 'recurring', 'assets', 'debts', 'fiches', 'notebooks', 'notes', 'sims', 'dossiers', 'reperes', 'entities', 'flows', 'echeances', 'goals']) if (!Array.isArray(d[k])) d[k] = e[k];
     if (!Array.isArray(d.settings.reperesVus)) d.settings.reperesVus = [];
     d.dossiers = d.dossiers.filter(x => x && x.id && x.name);
     for (const o of d.poles.concat(d.dossiers)) for (const k of ['branches', 'links', 'people']) if (!Array.isArray(o[k])) o[k] = [];
@@ -665,6 +699,8 @@ body.ro .qrap{display:none!important}
     d.entities = d.entities.filter(x => x && x.id && x.name);
     for (const x of d.entities) { for (const k of ['poleIds', 'owners', 'biens', 'rules']) if (!Array.isArray(x[k])) x[k] = []; if (!['perso', 'personne', 'ei', 'societe', 'indivision'].includes(x.kind)) x.kind = 'societe'; if (!['actif', 'projet', 'ferme'].includes(x.status)) x.status = 'actif'; }
     d.flows = d.flows.filter(f => f && f.id && f.from && f.to && f.label);
+    d.goals = d.goals.filter(g => g && g.id && g.title && g.target > 0);
+    for (const g of d.goals) { if (!['entrees', 'net', 'solde', 'manuel'].includes(g.kind)) g.kind = 'manuel'; if (g.period !== 'mois') g.period = 'annee'; }
     d.echeances = d.echeances.filter(x => x && x.id && x.title);
     for (const x of d.echeances) { if (!['open', 'done'].includes(x.status)) x.status = 'open'; if (!['fiscal', 'social', 'juridique', 'admin', 'banque', 'autre', 'rappel', 'verif'].includes(x.kind)) x.kind = 'admin'; if (x.poleId === undefined) x.poleId = null; if (!['', 'mensuel', 'annuel'].includes(x.recur || '')) x.recur = ''; x.date = x.date || ''; }
     if (!d.notebooks.length) d.notebooks = e.notebooks;
@@ -1223,6 +1259,7 @@ body.ro .qrap{display:none!important}
     if (zp) h += `<div class="hero"><div class="zoomnav"><button class="lnk" data-act="unzoom">${icon('back')} Tous les pôles</button><button class="lnk" data-act="dos-add" data-id="${esc(zp.id)}">${icon('plus')} Dossier</button></div>${orbitZoom(zp)}</div>`;
     else if (d.poles.length) h += `<div class="hero">${orbit()}</div>`;
     h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi tap" data-act="tab" data-v="att"><span>Attendus nets</span><b class="amt attc">${eur0(st.recv + st.pay, true)}</b></div></div>`;
+    if (d.poles.length) h += goalsPanel(null);
     const ps = livePoles();
     if (ps.length) {
       h += `<section class="panel"><div class="ph"><h2>Pôles</h2><button class="lnk" data-act="go" data-v="poles">Gérer</button></div>`;
@@ -1263,7 +1300,7 @@ body.ro .qrap{display:none!important}
     h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi"><span>Net</span><b class="amt ${cls(st.net)}">${eur0(st.net, true)}</b></div><div class="kpi"><span>À recevoir</span><b class="amt pos">${plus0(st.recv)}</b></div><div class="kpi"><span>À payer</span><b class="amt neg">${minus0(-st.pay)}</b></div><div class="kpi tap" data-act="solde-add" data-id="${esc(p.id)}"><span>Solde</span><b class="amt">${st.hasSolde ? eur0(st.solde) : '—'}</b></div></div>`;
     h += `<div class="note" style="display:flex;justify-content:space-between;gap:10px"><span>Net + attendus</span><b class="amt ${cls(st.proj)}" style="color:inherit">${eur(st.proj, true)}</b></div>`;
     h += `<div class="actrow"><button class="btn" data-act="add-in" data-id="${esc(p.id)}">${icon('plus')} Opération</button><button class="btn" data-act="att-add" data-id="${esc(p.id)}">${icon('att')} Attendu</button></div>`;
-    h += repBlock(reperesFor(p.id)) + echPanel(p) + holdingPanel(p) + pipePanel(p) + dossiersPanel(p) + fcPanel(p.id);
+    h += repBlock(reperesFor(p.id)) + echPanel(p) + goalsPanel(p.id) + holdingPanel(p) + pipePanel(p) + dossiersPanel(p) + fcPanel(p.id);
     h += `<button class="btn block mapbtn" data-act="map-open" data-id="p:${esc(p.id)}">${icon('map')} Carte du pôle<small>branches, liens, intervenants</small></button>`;
     const cats = catBreakdown(p.id);
     h += `<section class="panel"><div class="ph"><h2>Par catégorie</h2><small>${esc(periodLabel())}</small></div>`;
@@ -1288,6 +1325,7 @@ body.ro .qrap{display:none!important}
     h += `<div class="li"><div class="t"><b>Solde de trésorerie</b><small>${sol.length ? sol.map(x => `${monthLabel(x.month, true).replace('.', '')} ${eur0(x.amount)}`).map(esc).join(' · ') : 'jamais renseigné'}</small></div><button class="btn sm" data-act="solde-add" data-id="${esc(p.id)}">Mettre à jour</button></div></section>`;
     const ops = opsIn(p.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
     h += `<section class="panel"><div class="ph"><h2>Opérations</h2><button class="lnk" data-act="pole-ops" data-id="${esc(p.id)}">Tout voir</button></div>${ops.length ? ops.map(o => opRow(o, false)).join('') : '<div class="empty">Aucune opération sur la période.</div>'}</section>`;
+    h += `<button class="btn block mapbtn" data-act="bilan" data-id="${esc(p.id)}">${icon('note')} Bilan de ce pôle pour Claude<small>texte à coller</small></button>`;
     h += `<button class="btn block" data-act="pole-edit" data-id="${esc(p.id)}">${icon('edit')} Modifier le pôle</button>`;
     return h;
   }
@@ -1717,7 +1755,7 @@ body.ro .qrap{display:none!important}
       ['cats', 'Catégories', `${d.categories.length} catégories, ${d.assetTypes.length} types d'actifs`],
       ['settings', 'Sécurité et sauvegarde', 'Phrase, code panique, export chiffré']
     ];
-    return `<section class="panel">${items.map(([v, t, s]) => `<div class="li tap" data-act="go" data-v="${v}"><div class="t"><b>${esc(t)}</b><small>${esc(s)}</small></div>${icon('chev')}</div>`).join('')}</section><button class="btn block" data-act="lock">${icon('lock')} Verrouiller maintenant</button><p class="ctr small mut" style="margin-top:16px">Carnet ${APP_VERSION}. Aucun accès au réseau.</p>`;
+    return `<button class="btn block mapbtn" data-act="bilan">${icon('note')} Préparer le bilan avec Claude<small>sans les éléments privés</small></button><section class="panel">${items.map(([v, t, s]) => `<div class="li tap" data-act="go" data-v="${v}"><div class="t"><b>${esc(t)}</b><small>${esc(s)}</small></div>${icon('chev')}</div>`).join('')}</section><button class="btn block" data-act="lock">${icon('lock')} Verrouiller maintenant</button><p class="ctr small mut" style="margin-top:16px">Carnet ${APP_VERSION}. Aucun accès au réseau.</p>`;
   }
   function vPoles() {
     let h = `<div class="note">Un pôle par source de revenus ou projet. « Fiche Claude » : mis à jour par les fiches qu'on prépare ensemble. « Interne » : tu le tiens toi-même dans l'app. Le code sert à la saisie rapide (« 850 commission #court »).</div>`;
@@ -1891,7 +1929,7 @@ body.ro .qrap{display:none!important}
 
   // Fichier Carnet : départ ou fiche (mensuelle / hebdomadaire)
   function importCarnet(obj, d) {
-    const n = { poles: 0, categories: 0, rules: 0, recurring: 0, assets: 0, debts: 0, attendus: 0, soldes: 0, ops: 0, skipped: 0, fiches: [], dossiers: 0, journal: 0, assigned: 0, reperes: 0, entities: 0, flows: 0, echeances: 0, updated: 0 };
+    const n = { poles: 0, categories: 0, rules: 0, recurring: 0, assets: 0, debts: 0, attendus: 0, soldes: 0, ops: 0, skipped: 0, fiches: [], dossiers: 0, journal: 0, assigned: 0, reperes: 0, entities: 0, flows: 0, echeances: 0, updated: 0, goals: 0 };
     d.dossiers = d.dossiers || []; d.reperes = d.reperes || [];
     const cents = x => (x == null || x === '' || Number.isNaN(Number(x)) ? null : Math.round(Number(x) * 100));
     const ensurePole = ref => { if (!ref) return null; let p = findPole(ref, d); if (!p) { p = { id: uid(), name: String(ref), code: '', color: COLORS[d.poles.length % COLORS.length], glyph: 'autre', source: 'fiche', status: 'active', note: '' }; d.poles.push(p); n.poles++; } return p.id; };
@@ -1992,6 +2030,17 @@ body.ro .qrap{display:none!important}
       if (!fl) { fl = { id: uid(), from: a.id, to: b.id, label: String(f.label), note: '', rule: null, private: false }; d.flows.push(fl); n.flows++; }
       if (f.note != null) fl.note = String(f.note); if (f.rule && f.rule.title && f.rule.text) fl.rule = { title: String(f.rule.title), text: String(f.rule.text) }; if (f.private != null) fl.private = !!f.private;
     }
+    for (const x of obj.goals || []) {
+      if (!x || !x.title || !(Number(x.target) > 0)) continue;
+      let g = d.goals.find(y => (x.key && y.key === String(x.key)) || norm(y.title) === norm(x.title));
+      if (!g) { g = { id: uid(), key: String(x.key || ''), title: '', kind: 'manuel', poleId: null, categoryId: null, period: 'annee', year: Number(todayISO().slice(0, 4)), target: 0, current: 0, deadline: '', private: false }; d.goals.push(g); n.goals++; }
+      g.title = String(x.title); if (GKIND[x.kind]) g.kind = x.kind; g.target = Math.abs(cents(x.target));
+      if (x.pole !== undefined) g.poleId = x.pole ? ensurePole(x.pole) : null;
+      if (x.category) g.categoryId = ensureCat(x.category, 'in');
+      if (x.period) g.period = x.period === 'mois' ? 'mois' : 'annee'; if (x.year) g.year = Number(x.year);
+      if (x.current != null) g.current = Math.abs(cents(x.current) || 0); if (x.deadline !== undefined) g.deadline = parseDate(x.deadline || '') || '';
+      if (x.private != null) g.private = !!x.private;
+    }
     for (const x of obj.echeances || []) {
       if (!x || !x.title) continue;
       const e = x.entity ? entByKey(x.entity) : null, key = String(x.key || '');
@@ -2071,7 +2120,7 @@ body.ro .qrap{display:none!important}
     const pn = id => (clone.poles.find(p => p.id === id) || {}).name || '?';
     let body = '';
     for (const f of n.fiches) body += `<div class="li"><div class="t"><b>${esc(pn(f.pid))} · ${esc(monthLabel(f.per))}</b><small class="wrap">${f.lines} ligne(s)${f.before ? `, remplace ${f.before}` : ''}${f.nAtt != null ? `, ${f.nAtt} attendu(s)` : ''}${f.sol != null ? `, solde ${esc(eur0(f.sol))}` : ''}${f.nActifs ? `, ${f.nActifs} actif(s)` : ''}${f.nDettes ? `, ${f.nDettes} dette(s)` : ''}${f.manual ? `. ${f.manual} saisie(s) manuelle(s) gardée(s) sur ce mois` : ''}</small></div></div>`;
-    const parts = [['entities', 'structure(s)'], ['flows', 'flux entre structures'], ['echeances', 'échéance(s)'], ['updated', 'élément(s) mis à jour'], ['poles', 'pôle(s)'], ['dossiers', 'dossier(s)'], ['journal', 'entrée(s) de journal'], ['assigned', 'ligne(s) rangée(s) dans un dossier'], ['reperes', 'repère(s)'], ['assets', 'actif(s)'], ['debts', 'dette(s)'], ['attendus', 'attendu(s)'], ['soldes', 'solde(s)'], ['ops', 'opération(s) à valider'], ['recurring', 'récurrent(s)'], ['rules', 'règle(s)'], ['categories', 'catégorie(s)']].filter(([k]) => n[k]).map(([k, l]) => `<div class="li"><div class="t"><b>${n[k]} ${l}</b></div></div>`).join('');
+    const parts = [['entities', 'structure(s)'], ['flows', 'flux entre structures'], ['echeances', 'échéance(s)'], ['updated', 'élément(s) mis à jour'], ['goals', 'objectif(s)'], ['poles', 'pôle(s)'], ['dossiers', 'dossier(s)'], ['journal', 'entrée(s) de journal'], ['assigned', 'ligne(s) rangée(s) dans un dossier'], ['reperes', 'repère(s)'], ['assets', 'actif(s)'], ['debts', 'dette(s)'], ['attendus', 'attendu(s)'], ['soldes', 'solde(s)'], ['ops', 'opération(s) à valider'], ['recurring', 'récurrent(s)'], ['rules', 'règle(s)'], ['categories', 'catégorie(s)']].filter(([k]) => n[k]).map(([k, l]) => `<div class="li"><div class="t"><b>${n[k]} ${l}</b></div></div>`).join('');
     body += parts;
     S.pendingImport = clone;
     openSheet(`<h2>${obj.type === 'depart' ? 'Fichier de départ' : 'Fiche'} : ${esc(file.name)}</h2>${obj.note ? `<div class="note">${esc(obj.note)}</div>` : ''}<div>${body || '<p class="mut">Rien de nouveau dans ce fichier.</p>'}</div>${n.skipped ? `<p class="small mut">${n.skipped} opération(s) déjà présente(s), ignorée(s).</p>` : ''}<div class="actions"><button class="btn" data-act="sheet-close">Annuler</button><button class="btn primary" data-act="json-go" ${body ? '' : 'disabled'}>Mettre à jour</button></div><p class="small mut" style="margin-top:12px">Supprime ce fichier du téléphone ensuite : il n'est pas chiffré.</p>`);
@@ -2811,6 +2860,7 @@ body.ro .qrap{display:none!important}
     data.entities = data.entities.filter(e => !e.private); for (const e of data.entities) e.owners = (e.owners || []).filter(o => !privE.has(o.e));
     data.flows = data.flows.filter(f => !f.private && !privE.has(f.from) && !privE.has(f.to));
     data.echeances = data.echeances.filter(x => !x.private && !privE.has(x.entityId));
+    data.goals = (data.goals || []).filter(g => !g.private);
     return data;
   }
 
@@ -3410,7 +3460,9 @@ body.ro .qrap{display:none!important}
   function clipBox(p, dx, dy) { const hw = p.w / 2 + 2, hh = p.h / 2 + 2, t = Math.min(dx ? hw / Math.abs(dx) : 1e9, dy ? hh / Math.abs(dy) : 1e9); return [p.cx + dx * t, p.cy + dy * t]; }
   function orgSvg(mode) {
     const { pos, H } = orgLayout(mode === 'flux' ? 150 : 100), W = 340, today = todayISO(), d30 = addDaysISO(today, 30); let labels = '';
-    let s = `<svg class="orgmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode === 'flux' ? 'Flux d\'argent entre tes structures' : 'Qui détient quoi'}"><defs><marker id="oarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7c15a"/></marker></defs>`;
+    let s = `<svg class="orgmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode === 'flux' ? 'Flux d\'argent entre tes structures' : 'Qui détient quoi'}"><defs>${[['oarr', '#f7c15a'], ['oarr-in', '#45e3a1'], ['oarr-out', '#ff6b8b'], ['oarr-dim', '#3a4470']].map(([id, c]) => `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+    const sel = mode === 'flux' && S.orgSel && entity(S.orgSel) ? S.orgSel : null;
+    const near = new Set(sel ? S.data.flows.filter(f => f.from === sel || f.to === sel).flatMap(f => [f.from, f.to]) : []);
     // Détention : trait de l'associé vers la structure détenue
     for (const e of S.data.entities) {
       const b = pos.get(e.id); if (!b) continue;
@@ -3425,18 +3477,22 @@ body.ro .qrap{display:none!important}
         }
       }
     }
-    // Flux : courbes fléchées, dans le sens de l'argent ; étiquettes posées sans se chevaucher
+    // Flux : flèches seules ; celles de la structure touchée s'allument (vert : entre, rose : sort) avec leur nom
     if (mode === 'flux') {
       const taken = [...pos.values()].map(p => [p.x - 2, p.y - 2, p.x + p.w + 2, p.y + p.h + 2]);
       const hit = r => taken.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
-      for (const f of S.data.flows) {
-        const a = pos.get(f.from), b = pos.get(f.to); if (!a || !b) continue;
+      const fls = S.data.flows.filter(f => pos.get(f.from) && pos.get(f.to));
+      const isOn = f => sel && (f.from === sel || f.to === sel);
+      for (const f of fls.filter(f2 => !isOn(f2)).concat(fls.filter(isOn))) {
+        const a = pos.get(f.from), b = pos.get(f.to), on = isOn(f), inn = on && f.to === sel;
         const dx = b.cx - a.cx, dy = b.cy - a.cy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
         const [x1, y1] = clipBox(a, ux, uy), [x2, y2] = clipBox(b, -ux, -uy);
         const k = 30, cx = (x1 + x2) / 2 - uy * k, cy = (y1 + y2) / 2 + ux * k;
-        s += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#f7c15a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#oarr)"/>`;
-        const words = f.label.split(/\s+/); let lab = ''; for (const w2 of words) { if ((lab + ' ' + w2).trim().length > 17) break; lab = (lab + ' ' + w2).trim(); } if (!lab) lab = f.label.slice(0, 16); if (lab.length < f.label.length) lab += '…';
-        const lw = lab.length * 5 + 14, lh = 16;
+        const col = !sel ? '#f7c15a' : on ? (inn ? '#45e3a1' : '#ff6b8b') : '#3a4470', mk = !sel ? 'oarr' : on ? (inn ? 'oarr-in' : 'oarr-out') : 'oarr-dim';
+        s += `<path class="fpath${on ? ' on' : ''}" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${on ? 2.2 : 1.5}"${on ? '' : ' stroke-dasharray="5 4"'}${!sel ? ' stroke-opacity=".7"' : ''} marker-end="url(#${mk})"/>`;
+        if (!on) continue;
+        const words = f.label.split(/\s+/); let lab = ''; for (const w2 of words) { if ((lab + ' ' + w2).trim().length > 20) break; lab = (lab + ' ' + w2).trim(); } if (!lab) lab = f.label.slice(0, 19); if (lab.length < f.label.length) lab += '…';
+        const lw = lab.length * 5.2 + 16, lh = 18;
         let lx = 0.25 * x1 + 0.5 * cx + 0.25 * x2, ly = 0.25 * y1 + 0.5 * cy + 0.25 * y2, best = null;
         for (const off of [0, 14, -14, 28, -28, 42, -42, 56, -56, 70, -70]) {
           for (const [ox, oy] of [[0, off], [off, 0]]) {
@@ -3448,7 +3504,7 @@ body.ro .qrap{display:none!important}
         }
         if (!best) best = [lx, ly, [lx - lw / 2, ly - lh / 2, lx + lw / 2, ly + lh / 2]];
         taken.push(best[2]); [lx, ly] = best;
-        labels += `<g class="oflow" data-act="flow-open" data-id="${esc(f.id)}"><rect x="${(lx - lw / 2).toFixed(1)}" y="${(ly - lh / 2).toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="8"/><text x="${lx.toFixed(1)}" y="${(ly + 3.4).toFixed(1)}" text-anchor="middle">${esc(lab)}</text>${f.rule ? `<circle cx="${(lx + lw / 2 - 2).toFixed(1)}" cy="${(ly - lh / 2 + 1).toFixed(1)}" r="3.2" fill="#5ee1ff"/>` : ''}</g>`;
+        labels += `<g class="oflow ${inn ? 'fin' : 'fout'}" data-act="flow-open" data-id="${esc(f.id)}"><rect x="${(lx - lw / 2).toFixed(1)}" y="${(ly - lh / 2).toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="9"/><text x="${lx.toFixed(1)}" y="${(ly + 3.6).toFixed(1)}" text-anchor="middle">${esc(lab)}</text>${f.rule ? `<circle cx="${(lx + lw / 2 - 2).toFixed(1)}" cy="${(ly - lh / 2 + 1).toFixed(1)}" r="3.4" fill="#5ee1ff"/>` : ''}</g>`;
       }
     }
     // Structures
@@ -3459,7 +3515,8 @@ body.ro .qrap{display:none!important}
       const co = coOwners(e).map(o => `${o.w.name} ${pctLab(o.pct)}`).join(', ');
       const sub = isPerson(e) ? 'en direct' : entSub(e);
       const nl = l2 ? 2 : 1, top = p.y + (co ? 15 : 19) - (nl - 1) * 6;
-      s += `<g class="onode${e.status === 'projet' ? ' proj' : ''}${e.status === 'ferme' ? ' off' : ''}" data-act="ent-open" data-id="${esc(e.id)}"><rect x="${p.x.toFixed(1)}" y="${p.y}" width="${p.w.toFixed(1)}" height="${p.h}" rx="${isPerson(e) ? 29 : 14}" stroke="${c}"${e.status === 'projet' ? ' stroke-dasharray="4 3"' : ''}/>`;
+      const dim = sel && e.id !== sel && !near.has(e.id);
+      s += `<g class="onode${e.status === 'projet' ? ' proj' : ''}${e.status === 'ferme' ? ' off' : ''}${dim ? ' dim' : ''}${e.id === sel ? ' sel' : ''}" data-act="${mode === 'flux' ? 'org-sel' : 'ent-open'}" data-id="${esc(e.id)}"><rect x="${p.x.toFixed(1)}" y="${p.y}" width="${p.w.toFixed(1)}" height="${p.h}" rx="${isPerson(e) ? 29 : 14}" stroke="${c}"${e.status === 'projet' ? ' stroke-dasharray="4 3"' : ''}/>`;
       s += `<text x="${p.cx.toFixed(1)}" y="${top}" text-anchor="middle" class="on1">${esc(l1)}</text>${l2 ? `<text x="${p.cx.toFixed(1)}" y="${top + 12}" text-anchor="middle" class="on1">${esc(l2)}</text>` : ''}`;
       s += `<text x="${p.cx.toFixed(1)}" y="${top + nl * 12 + 1}" text-anchor="middle" class="on2">${esc(sub.length > p.w / 4.6 ? sub.slice(0, Math.floor(p.w / 4.6) - 1) + '…' : sub)}</text>`;
       if (co) s += `<text x="${p.cx.toFixed(1)}" y="${top + nl * 12 + 13}" text-anchor="middle" class="on3">${esc('avec ' + (co.length > p.w / 4.4 ? co.slice(0, Math.floor(p.w / 4.4) - 1) + '…' : co))}</text>`;
@@ -3474,7 +3531,8 @@ body.ro .qrap{display:none!important}
     const es = S.data.entities, mode = S.orgMode || 'own';
     if (!es.length) return `<div class="note">Dessine ici tes structures : toi en direct, ton entreprise individuelle, tes sociétés, une indivision. Tu verras qui détient quoi, l'argent qui circule entre elles, les règles à respecter et leurs échéances. La fiche « sociétés et échéancier » que je te prépare remplit tout d'un coup.</div><button class="btn primary block" data-act="ent-add">${icon('plus')} Structure</button>`;
     let h = `<div class="seg wide"><button data-act="org-mode" data-v="own" class="${mode === 'own' ? 'on' : ''}">Qui détient quoi</button><button data-act="org-mode" data-v="flux" class="${mode === 'flux' ? 'on' : ''}">L'argent qui circule</button></div>`;
-    h += `<section class="panel orgp">${orgSvg(mode)}<p class="small mut ocap">${mode === 'flux' ? "Flèche : le sens de l'argent. Un point bleu signale une règle : touche le flux pour la lire." : 'Trait : part détenue. Pointillés : structure en projet. Pastille : échéance sous 30 jours (rouge si en retard).'}</p></section>`;
+    h += `<section class="panel orgp">${orgSvg(mode)}<p class="small mut ocap">${mode === 'flux' ? (S.orgSel && entity(S.orgSel) ? '<span class="lgk kin"></span>ce qui entre <span class="lgk kout"></span>ce qui sort. Touche une autre case pour changer, ou la même pour tout revoir.' : "Touche une structure : ses flux s'allument avec leur nom.") : 'Trait : part détenue. Pointillés : structure en projet. Pastille : échéance sous 30 jours (rouge si en retard).'}</p></section>`;
+    if (mode === 'flux') { h += flowFocus(); return h + orgRules(es); }
     const today = todayISO();
     const structs = es.filter(e => e.kind !== 'personne'), people = es.filter(e => e.kind === 'personne');
     h += `<section class="panel"><div class="ph"><h2>Structures</h2><button class="lnk" data-act="ent-add">Ajouter</button></div>${structs.map(e => {
@@ -3483,12 +3541,27 @@ body.ro .qrap{display:none!important}
       return `<div class="li tap" data-act="ent-open" data-id="${esc(e.id)}"><span class="dot" style="background:${entColor(e)}"></span><div class="t"><b>${esc(e.name)}${e.status !== 'actif' ? `<span class="tag${e.status === 'projet' ? ' proj' : ''}">${esc(ESTATUS[e.status].toLowerCase())}</span>` : ''}${e.private ? ' ' + lockMini : ''}</b><small>${esc([entSub(e), own ? 'détenue par ' + own : ''].filter(Boolean).join(' · '))}</small>${nx ? `<small class="${late ? 'neg' : 'attc'}">${esc(dShort(nx.date))} · ${esc(nx.title)}</small>` : ''}</div>${open.length ? `<span class="ecount${late ? ' late' : ''}">${open.length}</span>` : ''}</div>`;
     }).join('')}</section>`;
     if (people.length) h += `<section class="panel"><div class="ph"><h2>Associés</h2></div>${people.map(e => `<div class="li tap" data-act="ent-open" data-id="${esc(e.id)}"><span class="nico">${icon('perso')}</span><div class="t"><b>${esc(e.name)}</b><small>${esc(childrenOf(e.id).map(c => `${c.name} ${pctLab(ownerPct(c, e.id))}`).join(' · ') || 'aucune part enregistrée')}</small></div></div>`).join('')}</section>`;
-    const fl = S.data.flows;
-    h += `<section class="panel"><div class="ph"><h2>Flux entre structures</h2><button class="lnk" data-act="flow-add">Ajouter</button></div>${fl.length ? fl.map(flowRow).join('') : '<div class="empty">Aucun flux noté.</div>'}</section>`;
-    const rules = []; for (const e of es) for (const r of rulesOf(e)) if (!rules.some(y => norm(y.title) === norm(r.title))) rules.push(r);
-    if (rules.length) h += `<details class="repbox"><summary>${icon('info')}<span><b>${rules.length} règle${rules.length > 1 ? 's' : ''} à garder en tête</b><small>${esc(rules.map(r => r.title).join(' · '))}</small></span>${icon('chev')}</summary>${ruleCards(rules)}</details>`;
+    h += orgRules(es);
     h += `<button class="btn block mapbtn" data-act="go" data-v="echeances">${icon('cal')} Échéancier<small>${echOpen().length} à venir</small></button>`;
     return h;
+  }
+  function orgRules(es) {
+    const rules = []; for (const e of es) for (const r of rulesOf(e)) if (!rules.some(y => norm(y.title) === norm(r.title))) rules.push(r);
+    return rules.length ? `<details class="repbox"><summary>${icon('info')}<span><b>${rules.length} règle${rules.length > 1 ? 's' : ''} à garder en tête</b><small>${esc(rules.map(r => r.title).join(' · '))}</small></span>${icon('chev')}</summary>${ruleCards(rules)}</details>` : '';
+  }
+  // Sous la carte des flux : ce qui entre et ce qui sort de la structure touchée, ou tous les flux par trajet
+  function flowFocus() {
+    const se = S.orgSel && entity(S.orgSel);
+    const row = (f, dir) => { const o = entity(dir === 'in' ? f.from : f.to); return `<div class="li tap frow" data-act="flow-open" data-id="${esc(f.id)}"><span class="fdot f${dir}"></span><div class="t"><b>${esc(f.label)}${f.private ? ' ' + lockMini : ''}</b><small>${dir === 'in' ? 'de' : 'vers'} ${esc(o ? o.name : '?')}</small>${f.rule ? `<small class="rulec">${icon('info')}${esc(f.rule.title)}</small>` : ''}</div>${icon('chev')}</div>`; };
+    if (se) {
+      const ins = S.data.flows.filter(f => f.to === se.id), outs = S.data.flows.filter(f => f.from === se.id);
+      let h = `<section class="panel focus"><div class="ph"><h2>${esc(se.name)}</h2><button class="lnk" data-act="ent-open" data-id="${esc(se.id)}">Fiche</button></div>`;
+      h += `<div class="lbl">Ce qui entre</div>${ins.length ? ins.map(f => row(f, 'in')).join('') : '<p class="small mut">Rien de noté.</p>'}`;
+      h += `<div class="lbl">Ce qui sort</div>${outs.length ? outs.map(f => row(f, 'out')).join('') : '<p class="small mut">Rien de noté.</p>'}`;
+      return h + `<div class="actions"><button class="btn" data-act="flow-add" data-from="${esc(se.id)}">${icon('plus')} Flux depuis ${esc(se.name)}</button></div></section>`;
+    }
+    const fl = S.data.flows;
+    return `<section class="panel"><div class="ph"><h2>Tous les flux</h2><button class="lnk" data-act="flow-add">Ajouter</button></div>${fl.length ? fl.map(f => { const a = entity(f.from), b = entity(f.to); return `<div class="li tap" data-act="flow-open" data-id="${esc(f.id)}"><div class="t"><b>${esc(a ? a.name : '?')} <span class="farr">vers</span> ${esc(b ? b.name : '?')}</b><small>${esc(f.label)}</small>${f.rule ? `<small class="rulec">${icon('info')}${esc(f.rule.title)}</small>` : ''}</div>${icon('chev')}</div>`; }).join('') : '<div class="empty">Aucun flux noté.</div>'}</section>`;
   }
   function flowRow(f) {
     const a = entity(f.from), b = entity(f.to);
@@ -3688,6 +3761,181 @@ body.ro .qrap{display:none!important}
     return fluxSeg() + `<div class="row" style="margin-bottom:12px"><select class="in" data-chg="fc-pole" style="flex:1">${optionsHtml(poleOptions(true, 'Tous les pôles'), S.fcPole || '')}</select></div>` + fcPanel(S.fcPole || null, true);
   }
 
+  // ================= Objectifs : des anneaux qui se remplissent =================
+  const GKIND = { entrees: 'Entrées encaissées', net: 'Résultat net', solde: 'Trésorerie à atteindre', manuel: 'Je le mets à jour moi-même' };
+  const goal = id => S.data.goals.find(g => g.id === id) || null;
+  const isoDay = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+  function goalProgress(g) {
+    const today = todayISO(); let cur = 0, frac = null, from = '', to = '', future = false;
+    if (g.kind === 'entrees' || g.kind === 'net') {
+      if (g.period === 'mois') { const m = curMonth(), [yy, mm] = m.split('-').map(Number); from = m + '-01'; to = m + '-31'; frac = Number(today.slice(8, 10)) / new Date(yy, mm, 0).getDate(); }
+      else { const y = String(g.year || today.slice(0, 4)); from = y + '-01-01'; to = y + '-12-31'; future = today < from; frac = future ? 0 : today > to ? 1 : (isoDay(today) - isoDay(from)) / 864e5 / ((isoDay(to) - isoDay(from)) / 864e5 + 1); }
+      for (const o of S.data.ops) {
+        if (o.pending || o.date < from || o.date > to || (g.poleId && o.poleId !== g.poleId) || (g.categoryId && o.categoryId !== g.categoryId)) continue;
+        const c = cat(o.categoryId); if (!g.categoryId && c && c.kind === 'move') continue;
+        if (g.kind === 'net') cur += o.amount; else if (o.amount > 0) cur += o.amount;
+      }
+    } else if (g.kind === 'solde') { for (const p of g.poleId ? [pole(g.poleId)].filter(Boolean) : livePoles()) { const s2 = lastSolde(p.id, curMonth()); if (s2) cur += s2.amount; } }
+    else cur = g.current || 0;
+    const pct = g.target > 0 ? Math.max(0, cur / g.target * 100) : 0;
+    const exp = frac != null && g.target > 0 ? Math.round(g.target * frac) : null;
+    return { cur, pct, exp, frac, future, done: g.target > 0 && cur >= g.target };
+  }
+  function goalPace(g, pr) {
+    if (pr.done) return { t: 'Atteint', c: 'pos' };
+    if (pr.future) return { t: `Commence en ${g.year}`, c: 'mut' };
+    if (pr.exp != null && pr.frac > 0.02 && pr.frac < 1) { const dlt = pr.cur - pr.exp; return dlt >= 0 ? { t: `En avance de ${eur0(dlt)} sur le rythme`, c: 'pos' } : { t: `${eur0(-dlt)} de retard sur le rythme`, c: 'neg' }; }
+    if (pr.frac === 1) return { t: `Terminé à ${Math.round(pr.pct)} %`, c: pr.done ? 'pos' : 'neg' };
+    if (g.deadline) return { t: `Pour le ${dateLabel(g.deadline, true)} · reste ${eur0(Math.max(0, g.target - pr.cur))}`, c: g.deadline < todayISO() ? 'neg' : 'mut' };
+    return { t: `Reste ${eur0(Math.max(0, g.target - pr.cur))}`, c: 'mut' };
+  }
+  function goalRing(pct, c) {
+    const r = 23, C = 2 * Math.PI * r, f = Math.max(0, Math.min(1, pct / 100)), lab = pct >= 1000 ? '999+' : Math.round(pct) + '%';
+    return `<svg class="gring" width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" fill="none" stroke="rgba(150,170,255,.14)" stroke-width="6"/>${f ? `<circle class="garc" cx="30" cy="30" r="${r}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 30 30)" style="--len:${(C * f).toFixed(1)}"/>` : ''}<text x="30" y="34" text-anchor="middle" font-size="12" font-weight="650" fill="#e9edff">${lab}</text></svg>`;
+  }
+  function goalCard(g) {
+    const pr = goalProgress(g), pc = goalPace(g, pr), p = pole(g.poleId), c = p ? safeColor(p.color) : '#5ee1ff';
+    const scope = [p ? p.name : 'Tous les pôles', g.categoryId ? catName(g.categoryId) : '', (g.kind === 'entrees' || g.kind === 'net') ? (g.period === 'mois' ? 'ce mois-ci' : String(g.year || '')) : ''].filter(Boolean).join(' · ');
+    return `<div class="gcard tap" data-act="goal-edit" data-id="${esc(g.id)}">${goalRing(pr.pct, c)}<div class="t"><b>${esc(g.title)}${g.private ? ' ' + lockMini : ''}</b><small><span class="amt">${eur0(pr.cur)}</span> sur <span class="amt">${eur0(g.target)}</span></small><small class="${pc.c}">${esc(pc.t)}</small><small class="mut">${esc(scope)}</small></div></div>`;
+  }
+  function goalsPanel(pid) {
+    const list = S.data.goals.filter(g => !pid || g.poleId === pid);
+    if (!list.length) return pid ? '' : `<button class="qrap goaladd" data-act="goal-add">${icon('plus')}<span>Fixer un objectif : commissions de l'année, coussin de sécurité…</span></button>`;
+    return `<section class="panel"><div class="ph"><h2>Objectifs</h2><button class="lnk" data-act="goal-add" data-id="${esc(pid || '')}">Ajouter</button></div><div class="ggrid">${list.map(goalCard).join('')}</div></section>`;
+  }
+  function editGoal(g, preset) {
+    const isNew = !g; preset = preset || {};
+    g = g || { id: uid(), key: '', title: '', kind: 'entrees', poleId: preset.poleId || null, categoryId: null, period: 'annee', year: Number(todayISO().slice(0, 4)), target: 0, current: 0, deadline: '', private: false };
+    formSheet({
+      title: isNew ? 'Nouvel objectif' : g.title, focus: isNew ? 'title' : null,
+      fields: [
+        { id: 'title', label: 'Objectif', value: g.title, placeholder: 'ex : 100 000 € de commissions en 2027' },
+        { id: 'kind', type: 'select', label: 'Ce qu\'on mesure', options: Object.entries(GKIND).map(([v, t]) => ({ v, t })), value: g.kind },
+        { id: 'poleId', type: 'select', label: 'Pôle', options: poleOptions(true, 'Tous les pôles'), value: g.poleId || '' },
+        { id: 'categoryId', type: 'select', label: 'Catégorie (optionnel)', options: catOptions(true, 'Toutes'), value: g.categoryId || '', when: ['kind', ['entrees', 'net']] },
+        { id: 'period', type: 'select', label: 'Sur', options: [{ v: 'annee', t: 'Une année' }, { v: 'mois', t: 'Chaque mois' }], value: g.period, when: ['kind', ['entrees', 'net']] },
+        { id: 'year', type: 'number', label: 'Année', value: g.year, min: 2020, max: 2100, when: ['kind', ['entrees', 'net']] },
+        { id: 'target', type: 'amount', label: 'Montant visé', value: g.target || null },
+        { id: 'current', type: 'amount', label: 'Où tu en es', value: g.current || null, when: ['kind', ['manuel']] },
+        { id: 'deadline', type: 'date', label: 'Pour le (optionnel)', value: g.deadline, when: ['kind', ['solde', 'manuel']] },
+        { id: 'private', type: 'checkbox', label: 'Privé', value: !!g.private }
+      ],
+      deleteLabel: 'Supprimer l\'objectif',
+      onDelete: isNew ? null : () => { S.data.goals = S.data.goals.filter(y => y.id !== g.id); persist(); },
+      onSave: v => {
+        if (!v.title) return 'Donne un nom à l\'objectif';
+        if (!v.target || v.target <= 0) return 'Indique le montant visé';
+        const y = Number(v.year) || Number(todayISO().slice(0, 4));
+        Object.assign(g, { title: v.title, kind: v.kind, poleId: v.poleId || null, categoryId: ['entrees', 'net'].includes(v.kind) ? v.categoryId || null : null, period: v.period === 'mois' ? 'mois' : 'annee', year: y, target: Math.abs(v.target), current: v.kind === 'manuel' ? Math.abs(v.current || 0) : 0, deadline: ['solde', 'manuel'].includes(v.kind) ? v.deadline || '' : '', private: !!v.private });
+        if (isNew) S.data.goals.push(g);
+        persist(); toast(isNew ? 'Objectif fixé' : 'Enregistré');
+      }
+    });
+  }
+
+  // ================= Préparer le bilan avec Claude =================
+  const plainEur = (c, signed) => eur(c, signed).replace(/[  ]/g, ' ');
+  const cell = v => String(v == null ? '' : v).replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
+  function buildBilan(o) {
+    const d = stripPrivate(JSON.parse(JSON.stringify(S.data)));
+    const pn = id => { const p = d.poles.find(x => x.id === id); return p ? p.name : 'Sans pôle'; };
+    const cn = id => { const c = d.categories.find(x => x.id === id); return c ? c.name : 'À classer'; };
+    const ck = id => { const c = d.categories.find(x => x.id === id); return c ? c.kind : null; };
+    const dn = id => { const x = d.dossiers.find(y => y.id === id); return x ? x.name : ''; };
+    const L = [`# Bilan Carnet : ${o.label}`, '', `Exporté le ${dateLabel(todayISO(), true)} depuis Carnet ${APP_VERSION}. Période : ${o.label}. Les éléments marqués privés sont exclus. Montants en euros.`, ''];
+    const quiet = [];
+    const lim = addDaysISO(o.to.replace(/-31$/, '-28'), 92);
+    for (const pid of o.pids) {
+      const p = d.poles.find(x => x.id === pid); if (!p) continue;
+      const ops = d.ops.filter(x => !x.pending && x.poleId === pid && x.date >= o.from && x.date <= o.to).sort((a, b) => a.date.localeCompare(b.date));
+      const pend = d.ops.filter(x => x.pending && x.poleId === pid && x.date >= o.from && x.date <= o.to).length;
+      const att = d.attendus.filter(a => a.poleId === pid && a.status === 'open').sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+      const sol = d.soldes.filter(x => x.poleId === pid && x.month <= o.to.slice(0, 7)).sort((a, b) => b.month.localeCompare(a.month))[0];
+      const ds = d.dossiers.filter(x => x.poleId === pid && x.status !== 'termine');
+      const as = d.assets.filter(x => x.poleId === pid), dt = d.debts.filter(x => x.poleId === pid);
+      const ents = new Set(d.entities.filter(e => (e.poleIds || []).includes(pid)).map(e => e.id));
+      const ech = d.echeances.filter(x => x.status === 'open' && (ents.has(x.entityId) || x.poleId === pid) && (!x.date || x.date <= lim)).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+      const notes = o.notes ? d.notes.filter(n => n.poleId === pid && !noteEmpty(n)) : [];
+      if (!ops.length && !pend && !att.length && !sol && !ds.length && !as.length && !dt.length && !ech.length && !notes.length) { quiet.push(p.name); continue; }
+      L.push(`## ${p.name}`, '');
+      if (sol) L.push(`Trésorerie : ${plainEur(sol.amount)} (solde de ${monthLabel(sol.month)}).`);
+      let inn = 0, out = 0, mv = 0; for (const x of ops) { if (ck(x.categoryId) === 'move') mv += x.amount; else if (x.amount >= 0) inn += x.amount; else out += x.amount; }
+      L.push(`Réalisé : entrées ${plainEur(inn)}, charges ${plainEur(-out)}, net ${plainEur(inn + out, true)}${mv ? `, mouvements hors résultat ${plainEur(mv, true)}` : ''}.`);
+      if (pend) L.push(`${pend} opération(s) encore à valider dans l'app, non comptées ici.`);
+      L.push('');
+      if (ops.length) {
+        const by = new Map(); for (const x of ops) { const k = x.categoryId || ''; const e = by.get(k) || { n: 0, v: 0 }; e.n++; e.v += x.amount; by.set(k, e); }
+        L.push('### Par catégorie', '', '| Catégorie | Opérations | Montant |', '|---|---:|---:|');
+        for (const [k, e] of [...by.entries()].sort((a, b) => Math.abs(b[1].v) - Math.abs(a[1].v))) L.push(`| ${cell(cn(k))}${ck(k) === 'move' ? ' (hors résultat)' : ''} | ${e.n} | ${plainEur(e.v, true)} |`);
+        L.push('', '### Opérations', '', '| Date | Libellé | Catégorie | Dossier | Montant |', '|---|---|---|---|---:|');
+        for (const x of ops) L.push(`| ${x.date} | ${cell(x.label)}${x.note ? ` (${cell(x.note)})` : ''} | ${cell(cn(x.categoryId))} | ${cell(dn(x.dossierId))} | ${plainEur(x.amount, true)} |`);
+        L.push('');
+      }
+      if (att.length) {
+        L.push('### Attendus ouverts', '', '| Échéance | Libellé | Dossier | Montant |', '|---|---|---|---:|');
+        for (const a of att) L.push(`| ${a.date || 'sans date'} | ${cell(a.label)} | ${cell(dn(a.dossierId))} | ${a.amount ? plainEur(a.amount, true) : 'à préciser'} |`);
+        L.push('');
+      }
+      if (ds.length) {
+        L.push('### Dossiers', '');
+        for (const x of ds) {
+          const bits = [DKIND[x.kind] || 'Dossier', x.kind === 'participation' && x.pct != null ? `${String(x.pct).replace('.', ',')} % ${x.forme || ''}`.trim() : '', STAGE[x.stage] ? `étape : ${STAGE[x.stage].t}` : '', x.comm ? `commission attendue ${plainEur(x.comm)}${x.commDate ? ' en ' + monthLabel(x.commDate) : ''}` : ''].filter(Boolean).join(', ');
+          L.push(`- **${x.name}** (${bits})${x.next && x.next.text ? ` : prochaine action « ${x.next.text} »${x.next.date ? ' pour le ' + dateLabel(x.next.date, true) : ''}` : ''}`);
+          for (const e of (x.journal || []).filter(j => j.date >= o.from && j.date <= o.to).sort((a, b) => a.date.localeCompare(b.date))) L.push(`  - ${e.date} : ${e.text}`);
+        }
+        L.push('');
+      }
+      if (as.length || dt.length) {
+        L.push('### Actifs et dettes', '');
+        for (const a of as) L.push(`- ${a.name} : ${a.value != null ? plainEur(a.value) : 'valeur à préciser'}${a.invested != null ? ` (investi ${plainEur(a.invested)})` : ''}`);
+        for (const x of dt) L.push(`- Dette ${x.name} : ${x.balance != null ? plainEur(x.balance) + ' restant dû' : 'solde à préciser'}${x.monthly ? `, ${plainEur(x.monthly)} par mois` : ''}`);
+        L.push('');
+      }
+      if (ech.length) { L.push('### Échéances à venir', ''); for (const x of ech) L.push(`- ${x.date || 'à planifier'} : ${x.title}${d.entities.find(e => e.id === x.entityId) ? ` (${d.entities.find(e => e.id === x.entityId).name})` : ''}`); L.push(''); }
+      if (notes.length) { L.push('### Notes', ''); for (const n of notes) { L.push(`- **${n.title || 'Note'}**${n.body ? ' : ' + n.body.replace(/\s+/g, ' ').slice(0, 400) : ''}`); for (const it of n.items || []) L.push(`  - [${it.done ? 'x' : ' '}] ${it.text}`); } L.push(''); }
+    }
+    if (quiet.length) L.push(`Sans mouvement sur la période : ${quiet.join(', ')}.`, '');
+    const gs = d.goals.filter(g => !g.private && (!g.poleId || o.pids.includes(g.poleId)));
+    if (gs.length) { L.push('## Objectifs', ''); const saved = S.data; S.data = d; try { for (const g of gs) { const pr = goalProgress(g); L.push(`- ${g.title} : ${plainEur(pr.cur)} sur ${plainEur(g.target)} (${Math.round(pr.pct)} %)`); } } finally { S.data = saved; } L.push(''); }
+    return L.join('\n');
+  }
+  function bilanSheet(pid) {
+    const m0 = S.period === 'month' ? S.month : curMonth();
+    const polesH = `<div class="f"><span>Pôles</span><div class="chkgrid">${livePoles().map(p => `<label class="chk"><input type="checkbox" data-bpole="${esc(p.id)}" ${!pid || p.id === pid ? 'checked' : ''}><span>${esc(p.name)}</span></label>`).join('')}</div></div>`;
+    const read = v => {
+      const pids = [...document.querySelectorAll('#fs [data-bpole]')].filter(i => i.checked).map(i => i.dataset.bpole);
+      if (!pids.length) return { err: 'Coche au moins un pôle' };
+      if (v.per === 'annee') { const y = String(Number(v.year) || m0.slice(0, 4)); return { pids, from: y + '-01-01', to: y + '-12-31', label: 'année ' + y, file: y, notes: !!v.notes }; }
+      const m = /^\d{4}-\d{2}$/.test(v.month || '') ? v.month : m0; return { pids, from: m + '-01', to: m + '-31', label: monthLabel(m), file: m, notes: !!v.notes };
+    };
+    const fields = [
+      { id: 'per', type: 'select', label: 'Période', options: [{ v: 'mois', t: 'Un mois' }, { v: 'annee', t: 'Une année' }], value: S.period === 'year' ? 'annee' : 'mois' },
+      { id: 'month', type: 'month', label: 'Mois', value: m0, when: ['per', ['mois']] },
+      { id: 'year', type: 'number', label: 'Année', value: Number(m0.slice(0, 4)), min: 2020, max: 2100, when: ['per', ['annee']] },
+      { id: 'pf', type: 'html', html: polesH },
+      { id: 'notes', type: 'checkbox', label: 'Ajouter les notes non privées des pôles', value: false },
+      { id: 'dl', type: 'html', html: '<button type="button" class="btn block" id="bl-dl" style="margin:4px 0 0">Télécharger le fichier (.md)</button>' }
+    ];
+    const panel = formSheet({
+      title: 'Préparer le bilan avec Claude', saveLabel: 'Copier le texte',
+      intro: '<div class="note">Un texte prêt à coller dans notre conversation : opérations, attendus, soldes, dossiers et échéances de la période. Les éléments privés n\'y sont pas. Il sort en clair : après l\'avoir collé, ne le garde pas sur le téléphone.</div>',
+      fields,
+      onSave: async v => {
+        const r = read(v); if (r.err) return r.err;
+        const txt = buildBilan(r);
+        try { await navigator.clipboard.writeText(txt); toast(`Bilan copié (${txt.split('\n').length} lignes) : colle-le dans Claude`); }
+        catch (e) { setTimeout(() => openSheet(`<h2>Bilan ${esc(r.label)}</h2><p class="small mut">La copie automatique n'a pas marché : sélectionne le texte et copie-le.</p><textarea class="in nbody" readonly style="min-height:50vh;font-size:12px">${esc(txt)}</textarea>`), 120); return null; }
+      }
+    });
+    const b = panel && panel.querySelector('#bl-dl');
+    if (b) b.addEventListener('click', () => {
+      const v = {}; for (const k of ['per', 'month', 'year']) { const el = document.getElementById('f_' + k); v[k] = el ? el.value : ''; } v.notes = document.getElementById('f_notes').checked;
+      const r = read(v); if (r.err) { toast(r.err); return; }
+      download(`carnet-bilan-${r.file}.md`, buildBilan(r), 'text/markdown');
+      toast('Fichier enregistré : envoie-le ici, puis supprime-le du téléphone');
+    });
+  }
+
   const VIEWS = { societes: vOrg, echeances: vEch, fc: vFc, map: vMap, galaxy: vGalaxy, today: vToday, search: vSearch, dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
 
   // ================= Actions =================
@@ -3717,11 +3965,15 @@ body.ro .qrap{display:none!important}
     'dos-stage': t => { const x = dossier(t.dataset.id); if (x && x.stage !== t.dataset.v) setStage(x, t.dataset.v); },
     'dos-step': t => nextStage(dossier(t.dataset.id)),
     'org-mode': t => { S.orgMode = t.dataset.v; render(); },
+    'goal-add': t => { closeSheet(); editGoal(null, { poleId: t.dataset.id || (S.view === 'pole' ? S.param : null) }); },
+    'goal-edit': t => { closeSheet(); editGoal(goal(t.dataset.id)); },
+    'bilan': t => { closeSheet(); bilanSheet(t.dataset.id || null); },
+    'org-sel': t => { S.orgSel = S.orgSel === t.dataset.id ? null : t.dataset.id; render(); },
     'ent-open': t => { closeSheet(); entSheet(entity(t.dataset.id)); },
     'ent-add': () => editEntity(null),
     'ent-edit': t => { closeSheet(); editEntity(entity(t.dataset.id)); },
     'flow-open': t => { closeSheet(); flowSheet(S.data.flows.find(f => f.id === t.dataset.id)); },
-    'flow-add': () => editFlow(null),
+    'flow-add': t => editFlow(null, { from: t.dataset.from || '' }),
     'flow-edit': t => { closeSheet(); editFlow(S.data.flows.find(f => f.id === t.dataset.id)); },
     'ech-f': t => { S.echF = t.dataset.v; render(); },
     'ech-add': t => { closeSheet(); editEch(null, { entityId: t.dataset.ent || null }); },
