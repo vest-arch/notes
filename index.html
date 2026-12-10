@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N7nq+UqNJBZr8IIWOyy7ucAxumlFJOHx/pMNKRTEU/A='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HsHKIiG0nxpwNlE6qu4tLYjNKdnWuyHeRp6k7yb3YOA='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e1013">
@@ -586,6 +586,41 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
 .patmini .pm{display:flex;align-items:baseline;gap:10px;margin:-2px 0 10px}
 .patmini .pm b{font-size:26px;font-weight:300;letter-spacing:-.02em;background:linear-gradient(90deg,#e9edff,#9feaff 55%,#c3b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .patmini .pm small{font-size:12.5px;color:var(--ink2)}
+/* 3.4 — Creuser : Labo, détail, Patrimoine allégé */
+.seg.wide.f4 button{padding:9px 4px;font-size:12.5px}
+.seg.wide.f4 small{font-size:11px;color:var(--ink3);margin-left:2px}
+.seg.wide.f4 button.on small{color:var(--ink2)}
+.lab-ctl{margin-bottom:4px}
+.lab-ctl .chips{margin-bottom:6px}
+.lab-ctl .seg.wide{margin:2px 0 12px}
+.chip.ghost{background:none;border-style:dashed;color:var(--ink3)}
+.chip.pchip:not(.on) i{opacity:.35}
+.labp .chart{margin-top:2px}
+.lbar{transform-box:fill-box;transform-origin:bottom;animation:lgrow .55s cubic-bezier(.2,.7,.2,1) both}
+.lline{stroke-dasharray:none;animation:lfade .6s ease-out both}
+@keyframes lgrow{from{transform:scaleY(.05);opacity:.2}to{transform:none;opacity:1}}
+@keyframes lfade{from{opacity:0}to{opacity:1}}
+.tipgo{padding:0 2px;font-size:12.5px;vertical-align:baseline}
+.kpi.tap{cursor:pointer;position:relative}
+.kpi.tap:active{background:rgba(150,170,255,.1)}
+.srcdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ph-r{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.itip{position:relative}
+.itip summary{list-style:none;cursor:pointer;color:var(--ink3);display:flex;padding:2px}
+.itip summary::-webkit-details-marker{display:none}
+.itip summary svg{width:17px;height:17px}
+.itip[open] summary{color:var(--a1)}
+.itip p{position:absolute;right:0;top:26px;z-index:5;width:240px;margin:0;padding:10px 12px;border-radius:14px;background:#151b3a;border:1px solid var(--line2);box-shadow:0 12px 30px rgba(0,0,0,.45);font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.chips.patx{margin-bottom:6px}
+.chips.patx .chip:not(.on){color:var(--ink3);text-decoration:line-through;text-decoration-color:rgba(150,170,255,.35)}
+.patx-n{margin:-2px 0 10px}
+.patx-n .lnk{padding:0 2px;font-size:12.5px}
+.bien.off{opacity:.45}
+.bien.off .bh b{text-decoration:line-through;text-decoration-color:rgba(150,170,255,.4)}
+.wd{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.lbar,.lline{animation:none}}
+.ptile b small{display:inline;font-size:12px;color:inherit;opacity:.75}
+.ptile small span{display:inline;font-size:inherit;color:inherit}
 
 </style>
 </head>
@@ -596,7 +631,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
 <script>'use strict';
 (() => {
   // ================= Constantes =================
-  const APP_VERSION = '3.3';
+  const APP_VERSION = '3.4';
   const DB_NAME = 'carnet';
   const STORE = 'kv';
   const DEMO = false; /*__DEMO_FLAG__*/
@@ -618,8 +653,8 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
   const KIND_LABEL = { in: 'Entrées', out: 'Charges', move: 'Mouvements neutres' };
   const STATUS_LABEL = { active: 'Actif', projet: 'En projet', archive: 'Archivé' };
   const STOP = new Set(['les', 'des', 'pour', 'avec', 'sur', 'une', 'aux', 'par', 'dans', 'frais', 'paiement', 'virement', 'prelevement', 'prlv', 'vir', 'carte', 'achat', 'facture', 'sepa', 'recu', 'emis', 'du', 'de', 'la', 'le', 'et', 'en']);
-  const TABS = ['home', 'ops', 'att', 'fc', 'notes', 'assets'];
-  const TITLES = { fx: 'Devises', societes: 'Sociétés', echeances: 'Échéancier', fc: 'Flux', map: '', galaxy: '', today: 'À faire', search: 'Recherche', dossier: '', home: 'Carnet', ops: 'Flux', att: 'Flux', notes: 'Notes', sim: 'Simulation', assets: 'Patrimoine', menu: 'Outils et réglages', pole: 'Pôle', poles: 'Pôles', recurring: 'Récurrents', import: 'Importer', rules: 'Règles de classement', cats: 'Catégories', settings: 'Sécurité et sauvegarde' };
+  const TABS = ['home', 'ops', 'att', 'fc', 'lab', 'notes', 'assets'];
+  const TITLES = { lab: 'Labo', fx: 'Devises', societes: 'Sociétés', echeances: 'Échéancier', fc: 'Flux', map: '', galaxy: '', today: 'À faire', search: 'Recherche', dossier: '', home: 'Carnet', ops: 'Flux', att: 'Flux', notes: 'Notes', sim: 'Simulation', assets: 'Patrimoine', menu: 'Outils et réglages', pole: 'Pôle', poles: 'Pôles', recurring: 'Récurrents', import: 'Importer', rules: 'Règles de classement', cats: 'Catégories', settings: 'Sécurité et sauvegarde' };
 
   // ================= Utilitaires =================
   const $ = (s, r = document) => r.querySelector(s);
@@ -1243,7 +1278,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
     const tb = $('#todo-badge'); if (tb) { const td = todoDue(); tb.hidden = !td.n; tb.textContent = td.n > 99 ? '99+' : td.n; tb.classList.toggle('late', td.late > 0); }
     document.body.classList.toggle('hide-amt', S.hide);
     document.body.classList.toggle('ro', !!S.ro);
-    const tabOf = v => (v === 'att' || v === 'fc' ? 'ops' : v);
+    const tabOf = v => (v === 'att' || v === 'fc' || v === 'lab' ? 'ops' : v);
     const tab = TABS.includes(S.view) ? tabOf(S.view) : (S.stack[0] && TABS.includes(S.stack[0].view) ? tabOf(S.stack[0].view) : '');
     $$('nav.tabs [data-act=tab]').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
     main.dataset.v = S.view;
@@ -1321,7 +1356,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
       if (x.net) { const ny = mid - (x.net / max) * amp; s += `<circle cx="${(i * bw + bw / 2).toFixed(1)}" cy="${ny.toFixed(1)}" r="2.8" fill="#e9edff" stroke="#0f1530" stroke-width="1.5"/>`; }
       s += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 2}" text-anchor="middle" font-size="9.5" fill="#5f6893">${esc(monthLabel(x.m, true).replace('.', '').slice(0, 4))}</text>`;
       const tip = `${cap(monthLabel(x.m))} : entrées +${eur0(x.inn)}, charges −${eur0(-x.out)}, net ${eur0(x.net, true)}`;
-      s += `<rect class="hit" x="${(i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" data-act="tip" data-t="${esc(tid)}" data-tip="${esc(tip)}"/>`;
+      s += `<rect class="hit" x="${(i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" data-act="tip" data-t="${esc(tid)}" data-tip="${esc(tip)}" data-dm="${x.m}" data-dp="${esc(pid || '')}" data-dk="all"/>`;
     });
     return s + `</svg><div class="legend"><span><i style="background:#45e3a1"></i>Entrées</span><span><i style="background:#ff6b8b"></i>Charges</span><span><i style="background:#e9edff;border-radius:50%"></i>Net</span></div>`;
   }
@@ -1351,7 +1386,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
     const zp = S.zoom && pole(S.zoom);
     if (zp) h += `<div class="hero"><div class="zoomnav"><button class="lnk" data-act="unzoom">${icon('back')} Tous les pôles</button><button class="lnk" data-act="dos-add" data-id="${esc(zp.id)}">${icon('plus')} Dossier</button></div>${orbitZoom(zp)}</div>`;
     else if (d.poles.length) h += `<div class="hero">${orbit()}</div>`;
-    h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi tap" data-act="tab" data-v="att"><span>Attendus nets</span><b class="amt attc">${eur0(st.recv + st.pay, true)}</b></div></div>`;
+    h += `<div class="kpis"><div class="kpi tap" data-act="drill" data-pr="1" data-k="in"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi tap" data-act="drill" data-pr="1" data-k="out"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi tap" data-act="tab" data-v="att"><span>Attendus nets</span><b class="amt attc">${eur0(st.recv + st.pay, true)}</b></div></div>`;
     if (d.poles.length) h += goalsPanel(null);
     const ps = livePoles();
     if (ps.length) {
@@ -1393,7 +1428,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
     if (p.note) h += `<div class="note">${esc(p.note)}</div>`;
     h += jumpBar() + '<div class="psec" id="ps-apercu">';
     h += periodCtl();
-    h += `<div class="kpis"><div class="kpi"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi"><span>Net</span><b class="amt ${cls(st.net)}">${eur0(st.net, true)}</b></div><div class="kpi"><span>À recevoir</span><b class="amt pos">${plus0(st.recv)}</b></div><div class="kpi"><span>À payer</span><b class="amt neg">${minus0(-st.pay)}</b></div><div class="kpi tap" data-act="solde-add" data-id="${esc(p.id)}"><span>Solde</span><b class="amt">${st.hasSolde ? eur0(st.solde) : '—'}</b></div></div>`;
+    h += `<div class="kpis"><div class="kpi tap" data-act="drill" data-pr="1" data-p="${esc(p.id)}" data-k="in"><span>Entrées</span><b class="amt pos">${plus0(st.inn)}</b></div><div class="kpi tap" data-act="drill" data-pr="1" data-p="${esc(p.id)}" data-k="out"><span>Charges</span><b class="amt neg">${minus0(-st.out)}</b></div><div class="kpi tap" data-act="drill" data-pr="1" data-p="${esc(p.id)}" data-k="net"><span>Net</span><b class="amt ${cls(st.net)}">${eur0(st.net, true)}</b></div><div class="kpi"><span>À recevoir</span><b class="amt pos">${plus0(st.recv)}</b></div><div class="kpi"><span>À payer</span><b class="amt neg">${minus0(-st.pay)}</b></div><div class="kpi tap" data-act="solde-add" data-id="${esc(p.id)}"><span>Solde</span><b class="amt">${st.hasSolde ? eur0(st.solde) : '—'}</b></div></div>`;
     h += `<div class="note" style="display:flex;justify-content:space-between;gap:10px"><span>Net + attendus</span><b class="amt ${cls(st.proj)}" style="color:inherit">${eur(st.proj, true)}</b></div>`;
     h += `<div class="actrow"><button class="btn" data-act="add-in" data-id="${esc(p.id)}">${icon('plus')} Opération</button><button class="btn" data-act="att-add" data-id="${esc(p.id)}">${icon('att')} Attendu</button></div>`;
     h += repBlock(reperesFor(p.id)) + echPanel(p) + goalsPanel(p.id) + holdingPanel(p) + pipePanel(p) + dossiersPanel(p);
@@ -1415,6 +1450,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
     h += `<section class="panel"><div class="ph"><h2>Opérations</h2><button class="lnk" data-act="pole-ops" data-id="${esc(p.id)}">Tout voir</button></div>${ops.length ? ops.map(o => opRow(o, false)).join('') : '<div class="empty">Aucune opération sur la période.</div>'}</section>`;
     const att = openAtt(p.id).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
     h += `<section class="panel"><div class="ph"><h2>Attendus</h2><button class="lnk" data-act="att-add" data-id="${esc(p.id)}">Ajouter</button></div>${att.length ? att.map(a => attRow(a, false)).join('') : '<div class="empty">Aucun retour ni facture en attente.</div>'}</section>`;
+    h += `<button class="btn block mapbtn" data-act="lab-only" data-id="${esc(p.id)}">${icon('flux')} Creuser ce pôle dans le Labo<small>comparer, filtrer</small></button>`;
     h += '</div><div class="psec" id="ps-prevu">' + fcPanel(p.id) + '</div><div class="psec" id="ps-biens">';
     const as = S.data.assets.filter(a => a.poleId === p.id), ds = S.data.debts.filter(x => x.poleId === p.id);
     h += `<section class="panel"><div class="ph"><h2>Actifs et dettes</h2><button class="lnk" data-act="asset-add" data-id="${esc(p.id)}">Ajouter</button></div>`;
@@ -1444,7 +1480,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
   }
 
   // ---------- Flux (opérations) ----------
-  const fluxSeg = () => `<div class="seg wide"><button data-act="tab" data-v="ops" class="${S.view === 'ops' ? 'on' : ''}">Réalisé</button><button data-act="tab" data-v="att" class="${S.view === 'att' ? 'on' : ''}">Attendus (${S.data.attendus.filter(a => a.status === 'open').length})</button><button data-act="tab" data-v="fc" class="${S.view === 'fc' ? 'on' : ''}">À venir</button></div>`;
+  const fluxSeg = () => `<div class="seg wide f4"><button data-act="tab" data-v="ops" class="${S.view === 'ops' ? 'on' : ''}">Réalisé</button><button data-act="tab" data-v="att" class="${S.view === 'att' ? 'on' : ''}">Attendus <small>${S.data.attendus.filter(a => a.status === 'open').length}</small></button><button data-act="tab" data-v="fc" class="${S.view === 'fc' ? 'on' : ''}">À venir</button><button data-act="tab" data-v="lab" class="${S.view === 'lab' ? 'on' : ''}">Labo</button></div>`;
   function vOps() {
     const d = S.data; let h = fluxSeg();
     const pend = d.ops.filter(o => o.pending).sort((a, b) => a.date.localeCompare(b.date));
@@ -1846,6 +1882,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
     const items = [
       ['societes', 'Sociétés', `${d.entities.filter(e => e.kind !== 'personne').length} structure(s), ${d.flows.length} flux`],
       ['echeances', 'Échéancier', `${echOpen().length} à venir`],
+      ['lab', 'Labo', 'comparer et creuser tes chiffres'],
       ['fx', 'Devises', FX_KEYS.filter(c => fxOf(c)).map(perLabel).join(' · ') || 'dong, dollar, USDC : taux à renseigner'],
       ['poles', 'Pôles', `${livePoles().length} actifs ou en projet`],
       ['import', 'Importer', 'Fiche Claude, relevé CSV, sauvegarde'],
@@ -3370,16 +3407,16 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
       for (let k = 0; k < N; k++) {
         const mk = addMonths(m0, k);
         if (r.startMonth && mk < r.startMonth) continue; if (r.endMonth && mk > r.endMonth) break; if (r.lastMonth && mk <= r.lastMonth) continue;
-        items.push({ src: 'rec', m: k, amount: r.amount, poleId: r.poleId, cat: r.categoryId || null, dos: r.dossierId || null });
+        items.push({ src: 'rec', label: r.label, m: k, amount: r.amount, poleId: r.poleId, cat: r.categoryId || null, dos: r.dossierId || null });
       }
     }
     // Récurrents du mois, encore à valider et pas encore passés
-    for (const o of S.data.ops) if (o.pending && o.src === 'rec' && o.date > today && (!pid || o.poleId === pid)) { const k = idxOf(o.date.slice(0, 7)); if (k !== null) items.push({ src: 'rec', m: k, amount: o.amount, poleId: o.poleId, cat: o.categoryId || null, dos: o.dossierId || null }); }
+    for (const o of S.data.ops) if (o.pending && o.src === 'rec' && o.date > today && (!pid || o.poleId === pid)) { const k = idxOf(o.date.slice(0, 7)); if (k !== null) items.push({ src: 'rec', label: o.label, m: k, amount: o.amount, poleId: o.poleId, cat: o.categoryId || null, dos: o.dossierId || null }); }
     // Attendus ouverts : en retard, ils comptent ce mois-ci
     for (const a of S.data.attendus) {
       if (a.status !== 'open' || !a.amount || (pid && a.poleId !== pid)) continue;
       const k = a.date ? idxOf(a.date.slice(0, 7)) : -1; if (k === null) continue;
-      items.push({ src: 'att', m: k, amount: a.amount, poleId: a.poleId, cat: a.categoryId || null, dos: a.dossierId || null, late: !!a.date && a.date < today });
+      items.push({ src: 'att', label: a.label, m: k, amount: a.amount, poleId: a.poleId, cat: a.categoryId || null, dos: a.dossierId || null, late: !!a.date && a.date < today });
     }
     // Dossiers clients en cours : commission × chance de l'étape (sauf si un attendu la porte déjà)
     const cc = commCat();
@@ -3387,7 +3424,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
       if ((pid && x.poleId !== pid) || !inPipe(x) || !(x.comm > 0) || pipeCovered(x)) continue;
       const v = Math.round(x.comm * STAGE[x.stage].p * f); if (!v) continue;
       const k = x.commDate ? idxOf(x.commDate) : -1; if (k === null) continue;
-      items.push({ src: 'dos', m: k, amount: v, poleId: x.poleId, cat: cc ? cc.id : null, dos: x.id });
+      items.push({ src: 'dos', label: x.name, m: k, amount: v, poleId: x.poleId, cat: cc ? cc.id : null, dos: x.id });
     }
     // Simulations cochées « dans le prévisionnel » (pas celles déjà passées en attendus)
     for (const s of S.data.sims) {
@@ -3397,7 +3434,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
         if (!l.amount) continue;
         const amt = l.amount > 0 ? Math.round(l.amount * f) : l.amount, c = Math.min(600, Math.max(1, l.count || 1));
         const step = l.kind === 'yearly' ? 12 : 1, n = l.kind === 'once' ? 1 : c;
-        for (let q = 0; q < n; q++) { const k = k0 + (l.month || 0) + q * step; if (k >= N) break; if (k >= 0) items.push({ src: 'sim', m: k, amount: amt, poleId: s.poleId, cat: l.categoryId || null, dos: s.dossierId || null, sim: s.id }); }
+        for (let q = 0; q < n; q++) { const k = k0 + (l.month || 0) + q * step; if (k >= N) break; if (k >= 0) items.push({ src: 'sim', label: `${s.name} · ${l.label}`, m: k, amount: amt, poleId: s.poleId, cat: l.categoryId || null, dos: s.dossierId || null, sim: s.id }); }
       }
     }
     const months = Array.from({ length: N }, (_, k) => { const b = { m: addMonths(m0, k), net: 0 }; for (const s of FC_KEYS) b[s] = [0, 0]; return b; });
@@ -3416,7 +3453,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
       if (s) { hasStart = true; since = s.month; const from = addMonths(s.month, 1) + '-01'; start = s.amount + sum(S.data.ops.filter(o => !o.pending && o.poleId === pid && o.date >= from && o.date <= today).map(o => o.amount)); }
     }
     let cum = start; const cums = months.map(b => (cum += b.net));
-    return { m0, N, items, months, und, late, inn, out, net: inn + out, start, hasStart, since, cums };
+    return { pid: pid || null, m0, N, items, months, und, late, inn, out, net: inn + out, start, hasStart, since, cums };
   }
   function fcChart(fc) {
     const W = 340, H = 170, top = 8, bot = 20, ph = H - top - bot, bw = W / fc.N, w = bw * 0.56;
@@ -3437,7 +3474,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
       s += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9.5" fill="${i ? '#5f6893' : '#8e97bd'}">${esc(monthLabel(b.m, true).replace('.', '').slice(0, 4))}</text>`;
       const parts = FC_KEYS.filter(k => b[k][0] || b[k][1]).map(k => `${FC_SRC[k].s} ${eur0(b[k][0] + b[k][1], true)}`);
       const tip = `${cap(monthLabel(b.m))}${i ? '' : ' (reste du mois)'} : net ${eur0(b.net, true)}${parts.length ? ' · ' + parts.join(' · ') : ''}`;
-      s += `<rect class="hit" x="${(i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" data-act="tip" data-t="${esc(tid)}" data-tip="${esc(tip)}"/>`;
+      s += `<rect class="hit" x="${(i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" data-act="tip" data-t="${esc(tid)}" data-tip="${esc(tip)}" data-fk="${i}" data-fp="${esc(fc.pid || '')}"/>`;
     });
     const used = FC_KEYS.filter(k => fc.months.some(b => b[k][0] || b[k][1]));
     return s + `</svg><div class="legend">${used.map(k => `<span><i style="background:${FC_SRC[k].c}"></i>${esc(FC_SRC[k].t)}</span>`).join('')}<span><i style="background:#e9edff;border-radius:50%"></i>Net</span></div>`;
@@ -4091,69 +4128,7 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
     s += `<text x="${X(0).toFixed(1)}" y="${H - 4}" font-size="9.5" fill="#5f6893">${esc(monthShort(h[0].m))}</text><text x="${X(pts.length - 1).toFixed(1)}" y="${H - 4}" text-anchor="end" font-size="9.5" fill="#5f6893">${esc(monthShort(h[h.length - 1].m))}</text>`;
     return s + '</svg>';
   }
-  function vAssets() {
-    const d = S.data, w = worthNow();
-    if (!d.assets.length && !d.debts.length && !w.cash) return `<div class="note">Ajoute tes biens, placements et prêts : tu verras ici ce qui est vraiment à toi, bien par bien.</div><div class="actrow"><button class="btn" data-act="asset-add">${icon('plus')} Actif</button><button class="btn" data-act="debt-add">${icon('plus')} Dette</button></div>`;
-    const hist = d.worth || [], prev = hist.filter(x => x.m < curMonth()).slice(-1)[0];
-    const dNet = prev ? w.net - (prev.a + prev.c - prev.d) : null;
-    // 1. Le chiffre, et deux barres : ce que tu possèdes, ce qui est à toi
-    const ps = livePoles().map(p => { const s2 = lastSolde(p.id, curMonth()); return { p, v: (s2 ? Math.max(0, s2.amount) : 0) + sum(d.assets.filter(a => a.poleId === p.id).map(a => a.value || 0)) }; }).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
-    let h = `<section class="panel pat-hero"><span class="ph-l">Patrimoine net</span><div class="pat-net amt ${w.net < 0 ? 'neg' : ''}">${eur0(w.net)}</div><div class="pat-sub">${dNet != null ? `<span class="amt ${cls(dNet)}">${eur0(dNet, true)}</span> depuis ${esc(monthLabel(prev.m).split(' ')[0])} · ` : ''}ce qui est à toi, dettes déduites</div>`;
-    h += `<div class="pat-rows"><div class="pat-lab"><span>Tu possèdes</span><b class="amt">${eur0(w.gross)}</b></div>${patBar(ps.map(x => ({ v: x.v, c: safeColor(x.p.color) })))}<div class="pat-leg">${ps.slice(0, 4).map(x => `<span><i style="background:${safeColor(x.p.color)}"></i>${esc(x.p.name)} <span class="amt">${eur0(x.v)}</span></span>`).join('')}</div>`;
-    h += `<div class="pat-lab"><span>Dont à toi</span><b class="amt ${w.net < 0 ? 'neg' : 'pos'}">${w.gross ? Math.round(Math.max(0, w.net) / w.gross * 100) : 0} %</b></div>${patBar([{ v: Math.max(0, w.net), c: 'linear-gradient(90deg,#45e3a1,#5ee1ff)' }, { v: w.debts, c: 'repeating-linear-gradient(135deg,#2a3156 0 6px,#232a4c 6px 12px)' }], 0, 'tall')}<div class="pat-leg"><span><i style="background:#45e3a1"></i>À toi <span class="amt">${eur0(Math.max(0, w.net))}</span></span><span><i style="background:#2a3156"></i>Dettes <span class="amt">${eur0(w.debts)}</span></span></div></div></section>`;
-    // 2. Quelques chiffres clés
-    const biens = d.assets.filter(isBien), vb = sum(biens.map(a => a.value || 0)), db = sum(biens.flatMap(debtsOf).map(x => x.balance || 0));
-    const ltv = vb ? db / vb : null, inc = sum(d.assets.map(a => a.income || 0)), mens = sum(d.debts.map(x => x.monthly || 0));
-    const tile = (lab, val, sub, extra) => `<div class="ptile"><span>${lab}</span><b class="amt">${val}</b>${extra || ''}<small>${sub}</small></div>`;
-    h += `<div class="ptiles">`;
-    h += tile('Endettement des biens', ltv == null ? '—' : Math.round(ltv * 100) + ' %', ltv == null ? 'relie tes prêts à tes biens' : `${eur0(db)} sur ${eur0(vb)}`, ltv == null ? '' : `<div class="gauge"><i style="width:${Math.min(100, ltv * 100).toFixed(1)}%;background:${ltv > 0.85 ? '#ff6b8b' : ltv > 0.7 ? '#f7c15a' : '#45e3a1'}"></i></div>`);
-    h += tile('Trésorerie', eur0(w.cash), w.since ? `plus ancien solde : ${esc(monthShort(w.since))}` : 'aucun solde', '');
-    h += tile('Mensualités', eur0(mens), 'par mois, tous prêts', '');
-    h += tile('Revenus des actifs', eur0(inc), inc && mens ? `couvrent ${Math.round(inc / mens * 100)} % des mensualités` : 'par mois', '');
-    h += `</div>`;
-    // 3. Bien par bien
-    if (biens.length) {
-      h += `<section class="panel"><div class="ph"><h2>Tes biens</h2><small>${biens.length}</small></div>`;
-      for (const a of biens.slice().sort((x, y) => (y.value || 0) - (x.value || 0))) {
-        const ds = debtsOf(a), dv = sum(ds.map(x => x.balance || 0)), val = a.value || 0, eq = val - dv;
-        const sale = S.data.attendus.find(t => t.status === 'open' && t.amount > 0 && /vente/i.test(t.label) && norm(a.name).split(/[^a-z0-9]+/).some(wd => wd.length >= 5 && norm(t.label).includes(wd)));
-        h += `<div class="bien tap" data-act="asset-edit" data-id="${esc(a.id)}"><div class="bh"><b>${esc(a.name)}</b>${sale ? `<span class="tag warn">vente ${esc(sale.date ? dShort(sale.date) : 'prévue')}</span>` : ''}<span class="sp"></span><b class="amt">${eur0(val)}</b></div>`;
-        h += eq >= 0 ? patBar([{ v: eq, c: 'linear-gradient(90deg,#45e3a1,#5ee1ff)' }, { v: dv, c: '#2a3156' }]) : patBar([{ v: dv, c: '#3b2340' }], 0, 'over');
-        h += `<div class="bf"><span>${eq >= 0 ? `<span class="pos amt">à toi ${eur0(eq)}</span>${val ? ` · ${Math.round(eq / val * 100)} %` : ''}` : `<span class="neg">la dette dépasse la valeur de <span class="amt">${eur0(-eq)}</span></span>`}</span><span>${ds.length ? esc(loanNames(ds)) + ' ' : ''}${dv ? `<span class="amt">${eur0(dv)}</span>` : 'sans prêt relié'}</span></div>${a.income ? `<div class="bf"><span>revenu <span class="amt">${eur0(a.income)}</span>/mois</span><span>${val ? `${(a.income * 12 / val * 100).toFixed(1).replace('.', ',')} % brut par an` : ''}</span></div>` : ''}</div>`;
-      }
-      const un = unlinkedLoans();
-      if (un.length) h += `<button class="qrap" data-act="link-loans">${icon('map')}<span>${un.length} prêt${un.length > 1 ? 's' : ''} à relier à leur bien</span></button>`;
-      h += `</section>`;
-      // 4. Et si… : un curseur sur la valeur des biens
-      const be = vb && w.net > 0 ? Math.min(100, w.net / vb * 100) : null;
-      h += `<section class="panel whatif" data-vb="${vb}" data-net="${w.net}" data-gross="${w.gross}"><div class="ph"><h2>Et si les prix bougeaient ?</h2><b class="amt" id="wi-v">0 %</b></div><input type="range" class="rng" min="-30" max="30" step="5" value="0" data-inp="wi" aria-label="Variation de la valeur des biens"><div class="rng-l"><span>−30 %</span><span>0</span><span>+30 %</span></div><div class="ptiles two"><div class="ptile"><span>Patrimoine net</span><b class="amt" id="wi-net">${eur0(w.net)}</b><small id="wi-d">inchangé</small></div><div class="ptile"><span>Endettement</span><b class="amt" id="wi-ltv">${ltv == null ? '—' : Math.round(ltv * 100) + ' %'}</b><small>des biens</small></div></div><p class="small mut" style="margin:10px 0 0">${be != null ? `Ton patrimoine net reste positif tant que tes biens ne perdent pas plus de <b class="amt">${be.toFixed(1).replace('.', ',')} %</b> de leur valeur.` : 'Avec un patrimoine net négatif, la moindre baisse creuse l\'écart.'}</p></section>`;
-    } else if (unlinkedLoans().length) h += `<button class="qrap" data-act="link-loans">${icon('map')}<span>Relie tes prêts à tes biens</span></button>`;
-    // 5. Où est l'argent
-    const byType = d.assetTypes.map(t => { const l = d.assets.filter(a => a.typeId === t.id); return { n: t.name, v: sum(l.map(a => a.value || 0)), k: l.length }; }).filter(x => x.v > 0);
-    if (w.cash > 0) byType.push({ n: 'Trésorerie', v: w.cash, k: 0 });
-    byType.sort((a, b) => b.v - a.v);
-    if (byType.length) {
-      const mx = Math.max(1, ...byType.map(x => x.v)), tot = sum(byType.map(x => x.v)) || 1;
-      h += `<section class="panel"><div class="ph"><h2>Où est ton argent</h2></div>${byType.map(x => `<div class="wrow"><div class="row"><span>${esc(x.n)}${x.k ? ` <span class="mut small">(${x.k})</span>` : ''}</span><span class="sp"></span><b class="amt">${eur0(x.v)}</b><span class="mut small wpct">${Math.round(x.v / tot * 100)} %</span></div><div class="cbar"><i style="width:${(x.v / mx * 100).toFixed(1)}%;background:linear-gradient(90deg,#5ee1ff,#8f7cff)"></i></div></div>`).join('')}</section>`;
-    }
-    // 6. Évolution
-    h += `<section class="panel"><div class="ph"><h2>Évolution</h2>${hist.length ? `<small>depuis ${esc(monthShort(hist[0].m))}</small>` : ''}</div>${hist.length >= 2 ? worthSpark(hist) : `<p class="small mut" style="margin:0">La courbe se remplit toute seule : l'appli garde une photo de ton patrimoine chaque mois${hist.length ? `, la première date de ${esc(monthLabel(hist[0].m))}` : ''}.</p>`}</section>`;
-    // 7. Le détail, replié
-    const others = d.debts.filter(x => !x.assetId);
-    h += `<details class="panel donebox"><summary><b>Tout le détail</b><small>${d.assets.length} actif${d.assets.length > 1 ? 's' : ''}, ${d.debts.length} dette${d.debts.length > 1 ? 's' : ''}</small>${icon('chev')}</summary><div class="lbl">Actifs</div>${d.assets.map(a => assetRow(a)).join('') || '<p class="small mut">Aucun actif.</p>'}<div class="lbl">${others.length < d.debts.length ? 'Dettes' : 'Dettes'}</div>${d.debts.map(x => debtRow(x)).join('') || '<p class="small mut">Aucune dette.</p>'}<div class="actrow" style="margin:12px 0 0"><button class="btn" data-act="asset-add">${icon('plus')} Actif</button><button class="btn" data-act="debt-add">${icon('plus')} Dette</button></div></details>`;
-    h += `<button class="btn block mapbtn" data-act="go" data-v="societes">${icon('org')} Carte des sociétés<small>${d.entities.length ? `${d.entities.filter(e => e.kind !== 'personne').length} structures` : 'à dessiner'}</small></button>`;
-    return h;
-  }
-  function whatIf(t) {
-    const box = t.closest('.whatif'); if (!box) return;
-    const p = Number(t.value) || 0; S.wiPct = p;
-    const vb = Number(box.dataset.vb), net = Number(box.dataset.net), delta = Math.round(vb * p / 100);
-    const biens = S.data.assets.filter(isBien), db = sum(biens.flatMap(debtsOf).map(x => x.balance || 0)), nvb = vb + delta;
-    $('#wi-v').textContent = (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %';
-    const n2 = net + delta, el = $('#wi-net'); el.textContent = eur0(n2); el.className = 'amt ' + (n2 < 0 ? 'neg' : '');
-    $('#wi-d').textContent = delta ? `${eur0(delta, true)} sur tes biens` : 'inchangé';
-    $('#wi-ltv').textContent = nvb > 0 && db ? Math.round(db / nvb * 100) + ' %' : '—';
-  }
+
   // Passer d'un pôle à l'autre sans revenir en arrière
   function poleStrip(cur) {
     const ps = livePoles(); if (ps.length < 2) return '';
@@ -4235,7 +4210,223 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
   }
   window.addEventListener('scroll', () => { if (S.view === 'pole') spyJump(); }, { passive: true });
 
-  const VIEWS = { fx: vFx, societes: vOrg, echeances: vEch, fc: vFc, map: vMap, galaxy: vGalaxy, today: vToday, search: vSearch, dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
+  // ================= Creuser : le détail derrière chaque chiffre =================
+  const eurK = c => { const a = Math.abs(c) / 100, s = c < 0 ? '−' : ''; return a >= 1e6 ? `${s}${numFr(a / 1e6, 2).replace(/0$/, '').replace(/,$/, '')} M€` : a >= 1e4 ? `${s}${numFr(a / 1e3, 1).replace(/,0$/, '')} k€` : eur0(c); };
+  const lastDayISO = m => `${m}-${pad(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate())}`;
+  // o = { pids: [ids] | null, from, to, kind: 'all'|'in'|'out'|'net'|'cat', cats: [ids], title, sub }
+  function drillSheet(o) {
+    const pidSet = o.pids ? new Set(o.pids) : null, catSet = o.cats && o.cats.length ? new Set(o.cats) : null;
+    const ops = S.data.ops.filter(x => !x.pending && x.date >= o.from && x.date <= o.to && (!pidSet || pidSet.has(x.poleId)) && (!catSet || catSet.has(x.categoryId || '')) && (() => { const c = cat(x.categoryId), mv = c && c.kind === 'move'; if (o.kind === 'in') return x.amount > 0 && !mv; if (o.kind === 'out') return x.amount < 0 && !mv; if (o.kind === 'net') return !mv; return true; })()).sort((a, b) => b.date.localeCompare(a.date) || Math.abs(b.amount) - Math.abs(a.amount));
+    const pend = S.data.ops.filter(x => x.pending && x.date >= o.from && x.date <= o.to && (!pidSet || pidSet.has(x.poleId))).length;
+    const tot = sum(ops.map(x => x.amount));
+    let h = `<h2>${esc(o.title || 'Détail')}</h2><p class="small mut" style="margin:-8px 0 12px">${esc(o.sub || '')}</p>`;
+    h += `<div class="kpis k2"><div class="kpi"><span>Total</span><b class="amt ${cls(tot)}">${eur(tot, true)}</b></div><div class="kpi"><span>Opérations</span><b>${ops.length}</b></div></div>`;
+    if (ops.length > 2 && !(catSet && catSet.size === 1)) {
+      const by = new Map(); for (const x of ops) { const k = x.categoryId || ''; by.set(k, (by.get(k) || 0) + x.amount); }
+      const rows = [...by.entries()].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), mx = Math.max(1, ...rows.map(r => Math.abs(r[1])));
+      h += `<div class="lbl">Par catégorie</div>${rows.slice(0, 6).map(([k, v]) => `<div class="wrow"><div class="row"><span>${esc(catName(k))}</span><span class="sp"></span><b class="amt ${cls(v)}">${eur0(v, true)}</b></div><div class="cbar"><i style="width:${(Math.abs(v) / mx * 100).toFixed(1)}%;background:${v >= 0 ? '#45e3a1' : '#ff6b8b'}"></i></div></div>`).join('')}`;
+    }
+    h += `<div class="lbl">Opérations</div>${ops.length ? ops.slice(0, 80).map(x => opRow(x, !o.pids || o.pids.length > 1)).join('') : '<p class="small mut">Aucune opération.</p>'}${ops.length > 80 ? `<p class="small mut">Et ${ops.length - 80} autres.</p>` : ''}`;
+    if (pend) h += `<p class="small mut" style="margin-top:10px">${pend} opération${pend > 1 ? 's' : ''} encore à valider, non comptée${pend > 1 ? 's' : ''}.</p>`;
+    openSheet(h);
+  }
+  function fcDrillSheet(pid, k, f) {
+    const fc = forecast(pid || null, f || S.fcFactor || 1), b = fc.months[k]; if (!b) return;
+    const its = fc.items.filter(i => i.m === k).sort((a, c) => FC_KEYS.indexOf(a.src) - FC_KEYS.indexOf(c.src) || Math.abs(c.amount) - Math.abs(a.amount));
+    let h = `<h2>${esc(cap(monthLabel(b.m)))}${k ? '' : ' (reste du mois)'}</h2><p class="small mut" style="margin:-8px 0 12px">${esc(pid ? poleName(pid) : 'Tous les pôles')} · prévisionnel</p><div class="kpis k2"><div class="kpi"><span>Net prévu</span><b class="amt ${cls(b.net)}">${eur(b.net, true)}</b></div><div class="kpi"><span>Éléments</span><b>${its.length}</b></div></div>`;
+    for (const sk of FC_KEYS) {
+      const l = its.filter(i => i.src === sk); if (!l.length) continue;
+      h += `<div class="lbl"><i class="srcdot" style="background:${FC_SRC[sk].c}"></i>${esc(FC_SRC[sk].t)}</div>${l.map(i => `<div class="li"${i.dos ? ` data-act="dos-open" data-id="${esc(i.dos)}"` : i.sim ? ` data-act="sim-open" data-id="${esc(i.sim)}"` : ''}><div class="t"><b>${esc(i.label || FC_SRC[sk].t)}</b><small>${esc([pid ? '' : poleName(i.poleId), i.cat ? catName(i.cat) : '', i.late ? 'en retard' : ''].filter(Boolean).join(' · '))}</small></div><b class="amt ${cls(i.amount)}">${eur(i.amount, true)}</b></div>`).join('')}`;
+    }
+    openSheet(h);
+  }
+
+  // ================= Labo : choisir, comparer, creuser =================
+  const LAB_MET = [['net', 'Net'], ['in', 'Entrées'], ['out', 'Charges'], ['cat', 'Catégories'], ['treso', 'Trésorerie']];
+  const LAB_PER = [['3', '3 mois'], ['6', '6 mois'], ['12', '12 mois'], ['year', 'Cette année'], ['yoy', 'Face à l\'an dernier']];
+  const CAT_COLS = ['#5f86ff', '#c98d1e', '#1aa9b4', '#a86ff0'];
+  function labState() { const st = S.data.settings; const l = st.lab = st.lab || {}; if (!LAB_MET.some(x => x[0] === l.met)) l.met = 'net'; if (!LAB_PER.some(x => x[0] === l.per)) l.per = '6'; if (!['sum', 'split'].includes(l.mode)) l.mode = 'sum'; if (!Array.isArray(l.off)) l.off = []; if (!Array.isArray(l.cats)) l.cats = []; return l; }
+  function labMonths(l) {
+    const cm = curMonth();
+    if (l.per === 'year') { const n = Number(cm.slice(5, 7)); return Array.from({ length: n }, (_, i) => addMonths(cm, i - n + 1)); }
+    const n = l.per === 'yoy' ? 12 : Number(l.per); return Array.from({ length: n }, (_, i) => addMonths(cm, i - n + 1));
+  }
+  function labVal(pids, m, met, catId) {
+    if (met === 'treso') { let v = 0, any = false; for (const id of pids) { const s2 = lastSolde(id, m); if (s2) { v += s2.amount; any = true; } } return any ? v : null; }
+    let v = 0;
+    for (const o of S.data.ops) {
+      if (o.pending || !o.date.startsWith(m) || !pids.includes(o.poleId)) continue;
+      if (met === 'cat') { if ((o.categoryId || '') === catId) v += o.amount; continue; }
+      const c = cat(o.categoryId); if (c && c.kind === 'move') continue;
+      if (met === 'net') v += o.amount; else if (met === 'in' && o.amount > 0) v += o.amount; else if (met === 'out' && o.amount < 0) v -= o.amount;
+    }
+    return met === 'cat' ? Math.abs(v) : v;
+  }
+  function labCatsIn(pids, months) {
+    const by = new Map(); const set = new Set(months);
+    for (const o of S.data.ops) { if (o.pending || !pids.includes(o.poleId) || !set.has(o.date.slice(0, 7))) continue; const k = o.categoryId || ''; by.set(k, (by.get(k) || 0) + Math.abs(o.amount)); }
+    return [...by.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  }
+  function labSeries(l, pids, months) {
+    const ser = [];
+    if (l.met === 'cat') {
+      const pool = labCatsIn(pids, months); let cs = l.cats.filter(c => pool.includes(c)); if (!cs.length) cs = pool.slice(0, 2);
+      cs.slice(0, 4).forEach((c, i) => ser.push({ key: 'c:' + c, name: catName(c), color: CAT_COLS[i], vals: months.map(m => labVal(pids, m, 'cat', c)), cat: c }));
+    } else if (l.mode === 'split' && pids.length > 1) {
+      for (const id of pids) { const p = pole(id); ser.push({ key: 'p:' + id, name: p.name, color: safeColor(p.color), vals: months.map(m => labVal([id], m, l.met)), pid: id }); }
+    } else {
+      ser.push({ key: 'all', name: pids.length === livePoles().length ? 'Tous les pôles' : pids.length === 1 ? poleName(pids[0]) : `${pids.length} pôles`, color: l.met === 'out' ? '#ff6b8b' : l.met === 'in' ? '#45e3a1' : '#5ee1ff', vals: months.map(m => labVal(pids, m, l.met)) });
+      if (l.per === 'yoy') ser.push({ key: 'prev', name: 'Un an plus tôt', color: '#8e97bd', dash: true, vals: months.map(m => labVal(pids, addMonths(m, -12), l.met)) });
+    }
+    return ser;
+  }
+  function labChart(ser, months, l, pids) {
+    const W = 340, H = 180, top = 10, bot = 20, ph = H - top - bot, n = months.length, bw = W / n, tid = 'tip' + uid();
+    const all = ser.flatMap(s2 => s2.vals.filter(v => v != null)); const lo = Math.min(0, ...all, 0), hi = Math.max(0, ...all, 1), span = (hi - lo) || 1;
+    const Y = v => top + (hi - v) / span * ph, X = i => i * bw + bw / 2, y0 = Y(0);
+    const bars = ser.length === 1 && l.met !== 'treso';
+    let s = `<div class="tipline amt" id="${tid}">Touchez un mois pour le détail.</div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique du Labo"><line x1="0" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="rgba(150,170,255,.22)"/>`;
+    if (bars) {
+      const s1 = ser[0], w = bw * 0.58;
+      s1.vals.forEach((v, i) => { if (!v) return; const y = Y(Math.max(v, 0)), hh = Math.max(1, Math.abs(Y(v) - y0)); const col = l.met === 'net' ? (v >= 0 ? '#45e3a1' : '#ff6b8b') : s1.color; s += `<rect class="lbar" x="${(X(i) - w / 2).toFixed(1)}" y="${(v >= 0 ? y : y0).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="3" fill="${col}"/>`; });
+    } else {
+      for (const s1 of ser) {
+        const pts = s1.vals.map((v, i) => (v == null ? null : [X(i), Y(v)]));
+        let d = '', pen = false; pts.forEach(p => { if (!p) { pen = false; return; } d += `${pen ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)} `; pen = true; });
+        s += `<path class="lline" d="${d}" fill="none" stroke="${s1.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${s1.dash ? ' stroke-dasharray="5 4" stroke-opacity=".8"' : ''}/>`;
+        pts.forEach(p => { if (p) s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${n > 8 ? 2.4 : 3.2}" fill="#0f1530" stroke="${s1.color}" stroke-width="2"/>`; });
+      }
+    }
+    const step = n > 8 ? 2 : 1;
+    months.forEach((m, i) => {
+      if (i % step === 0 || i === n - 1) s += `<text x="${X(i).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9.5" fill="#5f6893">${esc(monthLabel(m, true).replace('.', '').slice(0, 4))}</text>`;
+      const parts = ser.map(s1 => s1.vals[i] == null ? null : `${s1.name} ${l.met === 'treso' || l.met === 'cat' || l.met === 'in' || l.met === 'out' ? eur0(s1.vals[i]) : eur0(s1.vals[i], true)}`).filter(Boolean);
+      s += `<rect class="hit" x="${(i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" data-act="tip" data-t="${esc(tid)}" data-tip="${esc(`${cap(monthLabel(m))} : ${parts.join(' · ') || 'rien'}`)}" data-dm="${m}" data-dp="${esc(pids.join(','))}" data-dk="${l.met === 'treso' ? '' : l.met}" data-dc="${esc(ser.filter(x => x.cat).map(x => x.cat).join(','))}"/>`;
+    });
+    s += '</svg>';
+    if (ser.length > 1) s += `<div class="legend">${ser.map(s1 => `<span><i style="background:${s1.color}${s1.dash ? ';opacity:.6' : ''}"></i>${esc(s1.name)}</span>`).join('')}</div>`;
+    return s;
+  }
+  function vLab() {
+    const l = labState(), live = livePoles(), off = new Set(l.off), pids = live.filter(p => !off.has(p.id)).map(p => p.id), months = labMonths(l);
+    let h = fluxSeg();
+    h += `<div class="lab-ctl"><div class="chips">${LAB_MET.map(([k, t]) => `<button class="chip${l.met === k ? ' on' : ''}" data-act="lab-met" data-v="${k}">${t}</button>`).join('')}</div>`;
+    h += `<div class="chips">${LAB_PER.map(([k, t]) => `<button class="chip${l.per === k ? ' on' : ''}" data-act="lab-per" data-v="${k}">${t}</button>`).join('')}</div>`;
+    h += `<div class="chips">${live.map(p => `<button class="chip pchip${off.has(p.id) ? '' : ' on'}" data-act="lab-pole" data-id="${esc(p.id)}"><i style="background:${safeColor(p.color)}"></i>${esc(p.name)}</button>`).join('')}<button class="chip ghost" data-act="lab-all" data-v="${pids.length === live.length ? 'none' : 'all'}">${pids.length === live.length ? 'Aucun' : 'Tous'}</button></div>`;
+    if (l.met === 'cat') { const pool = labCatsIn(pids, months).slice(0, 14), sel = new Set(l.cats.filter(c => pool.includes(c)).length ? l.cats : pool.slice(0, 2)); h += `<div class="chips">${pool.map(c => `<button class="chip${sel.has(c) ? ' on' : ''}" data-act="lab-cat" data-v="${esc(c)}">${esc(catName(c))}</button>`).join('') || '<span class="small mut">Aucune catégorie sur la période.</span>'}</div>`; }
+    else if (pids.length > 1 && l.per !== 'yoy') h += `<div class="seg wide sm"><button data-act="lab-mode" data-v="sum" class="${l.mode === 'sum' ? 'on' : ''}">Total</button><button data-act="lab-mode" data-v="split" class="${l.mode === 'split' ? 'on' : ''}">Pôle par pôle</button></div>`;
+    h += `</div>`;
+    if (!pids.length) return h + '<div class="empty">Allume au moins un pôle.</div>';
+    const ser = labSeries(l, pids, months);
+    const nOps = S.data.ops.filter(o => !o.pending && pids.includes(o.poleId) && months.includes(o.date.slice(0, 7))).length;
+    h += `<section class="panel labp"><div class="ph"><h2>${esc(LAB_MET.find(x => x[0] === l.met)[1])}</h2><small>${esc(`${monthShort(months[0])} → ${monthShort(months[months.length - 1])}`)}</small></div>`;
+    if (!ser.length || (!nOps && l.met !== 'treso')) h += `<div class="empty">Pas encore d'opérations sur cette période pour ces pôles. Les fiches mensuelles rempliront le Labo.</div>`;
+    else h += labChart(ser, months, l, pids);
+    h += `</section>`;
+    // Les chiffres clés : le total des pôles (ou des catégories) choisis
+    if (ser.length && (nOps || l.met === 'treso')) {
+      const totOf = ms => ms.map((m, i) => l.met === 'cat' ? sum(ser.map(x => labVal(pids, m, 'cat', x.cat))) : (labVal(pids, m, l.met) || 0));
+      const vals = totOf(months), prevM = months.map(m => addMonths(m, -months.length)), pv = totOf(prevM);
+      const tot = l.met === 'treso' ? vals[vals.length - 1] : sum(vals), prevT = l.met === 'treso' ? pv[pv.length - 1] : sum(pv), avg = Math.round(sum(vals) / Math.max(1, vals.length));
+      let bi = 0; vals.forEach((v, i) => { if (v > vals[bi]) bi = i; });
+      const dl = tot - prevT, pc = prevT ? Math.round(dl / Math.abs(prevT) * 100) : null, good = l.met === 'out' ? dl <= 0 : dl >= 0;
+      const nm = l.met === 'cat' ? (ser.length > 1 ? `${ser.length} catégories` : ser[0].name) : (pids.length === live.length ? 'tous les pôles' : pids.length === 1 ? poleName(pids[0]) : `${pids.length} pôles`);
+      h += `<div class="ptiles"><div class="ptile"><span>${l.met === 'treso' ? 'Dernier solde' : 'Total'}</span><b class="amt">${eurK(tot)}</b><small>${esc(nm)}</small></div><div class="ptile"><span>Moyenne / mois</span><b class="amt">${eurK(avg)}</b><small>${months.length} mois</small></div><div class="ptile"><span>${l.met === 'out' ? 'Mois le plus lourd' : l.met === 'treso' ? 'Plus haut' : 'Meilleur mois'}</span><b class="amt">${eurK(vals[bi])}</b><small>${esc(monthLabel(months[bi]))}</small></div><div class="ptile"><span>Écart</span><b class="amt ${dl ? (good ? 'pos' : 'neg') : ''}">${dl ? (dl > 0 ? '+' : '') + eurK(dl) : '='}${pc != null && l.met !== 'net' && prevT > 0 ? ` <small class="wd">${pc > 0 ? '+' : ''}${pc} %</small>` : ''}</b><small>avant : <span class="amt">${eurK(prevT)}</span>, ${esc(`${monthShort(prevM[0])} → ${monthShort(prevM[prevM.length - 1])}`)}</small></div></div>`;
+    }
+    // Ce qui a bougé, catégorie par catégorie
+    if (l.met !== 'treso' && nOps) {
+      const prevM = months.map(m => addMonths(m, -months.length)), cs = labCatsIn(pids, months.concat(prevM));
+      const rows = cs.map(c => { const a = sum(months.map(m => labVal(pids, m, 'cat', c))), b = sum(prevM.map(m => labVal(pids, m, 'cat', c))); const ck = cat(c); return { c, a, b, d: a - b, out: ck ? ck.kind === 'out' : false }; }).filter(r => r.d).sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 6);
+      if (rows.length) {
+        const mx = Math.max(1, ...rows.map(r => Math.abs(r.d)));
+        h += `<section class="panel"><div class="ph"><h2>Ce qui a bougé</h2><small>vs période d'avant</small></div>${rows.map(r => { const bad = r.out ? r.d > 0 : r.d < 0; return `<div class="wrow tap" data-act="drill" data-from="${months[0]}-01" data-to="${lastDayISO(months[months.length - 1])}" data-p="${esc(pids.join(','))}" data-c="${esc(r.c)}" data-k="cat"><div class="row"><span>${esc(catName(r.c))}</span><span class="sp"></span><b class="amt">${eurK(r.a)}</b><span class="amt small ${bad ? 'neg' : 'pos'} wd">${r.d > 0 ? '+' : '−'}${eurK(Math.abs(r.d))}</span></div><div class="cbar"><i style="width:${(Math.abs(r.d) / mx * 100).toFixed(1)}%;background:${bad ? '#ff6b8b' : '#45e3a1'}"></i></div></div>`; }).join('')}</section>`;
+      }
+    }
+    // Mois par mois
+    const yoy = ser.length > 1 && ser[1].dash, main = ser.length === 1 || yoy ? (ser[0] || { vals: [] }).vals : months.map((m, i) => (l.met === 'treso' ? labVal(pids, m, 'treso') : sum(ser.map(x => x.vals[i] || 0)))), subs = ser.length === 1 ? [] : yoy ? [ser[1]] : ser;
+    if (ser.length && (nOps || l.met === 'treso')) h += `<details class="panel donebox"><summary><b>Mois par mois</b><small>${months.length} mois</small>${icon('chev')}</summary>${months.slice().reverse().map(m => { const i = months.indexOf(m); return `<div class="li${l.met === 'treso' ? '' : ' tap'}"${l.met === 'treso' ? '' : ` data-act="drill" data-from="${m}-01" data-to="${lastDayISO(m)}" data-p="${esc(pids.join(','))}" data-k="${l.met}" data-c="${esc(ser.filter(x => x.cat).map(x => x.cat).join(','))}"`}><div class="t"><b>${esc(cap(monthLabel(m)))}</b><small>${esc(subs.map(x => x.vals[i] == null ? '' : `${x.name} ${eurK(x.vals[i])}`).filter(Boolean).join(' · '))}</small></div><b class="amt">${main[i] == null ? '—' : eur0(main[i], l.met === 'net')}</b></div>`; }).join('')}</details>`;
+    return h;
+  }
+  function labToggle(fn) { const l = labState(); fn(l); persist(); render(); }
+
+  // ================= Patrimoine : moins de mots, et ce qui entre dans le calcul se choisit =================
+  const shortName = n => String(n).replace(/\s*\(.*?\)\s*/g, ' ').replace(/^(bien|appartement|maison)\s+(du|de la|de l'|des|de)\s+/i, '').trim();
+  function patScope() {
+    const ex = new Set(S.data.settings.patEx || []), d = S.data;
+    const biens = d.assets.filter(isBien), otherA = d.assets.filter(a => !isBien(a));
+    const bienDebt = new Set(biens.flatMap(debtsOf).map(x => x.id)), otherD = d.debts.filter(x => !bienDebt.has(x.id));
+    const inB = biens.filter(a => !ex.has('a:' + a.id));
+    let cash = 0, since = null;
+    if (!ex.has('cash')) for (const p of livePoles()) { const s2 = lastSolde(p.id, curMonth()); if (s2) { cash += s2.amount; if (!since || s2.month < since) since = s2.month; } }
+    const vb = sum(inB.map(a => a.value || 0)), db = sum(inB.flatMap(debtsOf).map(x => x.balance || 0));
+    const oa = ex.has('oa') ? 0 : sum(otherA.map(a => a.value || 0)), od = ex.has('od') ? 0 : sum(otherD.map(x => x.balance || 0));
+    const inc = sum(inB.map(a => a.income || 0)) + (ex.has('oa') ? 0 : sum(otherA.map(a => a.income || 0)));
+    const mens = sum(inB.flatMap(debtsOf).map(x => x.monthly || 0)) + (ex.has('od') ? 0 : sum(otherD.map(x => x.monthly || 0)));
+    return { ex, biens, inB, otherA, otherD, cash, since, vb, db, oa, od, inc, mens, assets: vb + oa, debts: db + od, gross: cash + vb + oa, net: cash + vb + oa - db - od };
+  }
+  const infoTip = txt => `<details class="itip"><summary aria-label="Explication">${icon('info')}</summary><p>${esc(txt)}</p></details>`;
+  function vAssets() {
+    const d = S.data;
+    if (!d.assets.length && !d.debts.length && !worthNow().cash) return `<div class="note">Ajoute tes biens, placements et prêts : tu verras ici ce qui est vraiment à toi, bien par bien.</div><div class="actrow"><button class="btn" data-act="asset-add">${icon('plus')} Actif</button><button class="btn" data-act="debt-add">${icon('plus')} Dette</button></div>`;
+    const w = patScope(), full = w.ex.size === 0;
+    const hist = d.worth || [], prev = hist.filter(x => x.m < curMonth()).slice(-1)[0], dNet = full && prev ? w.net - (prev.a + prev.c - prev.d) : null;
+    // Ce qui entre dans le calcul
+    const chip = (k, t, on) => `<button class="chip${on ? ' on' : ''}" data-act="pat-ex" data-v="${esc(k)}">${esc(t)}</button>`;
+    let h = `<div class="chips patx">${w.biens.map(a => chip('a:' + a.id, shortName(a.name), !w.ex.has('a:' + a.id))).join('')}${chip('cash', 'Trésorerie', !w.ex.has('cash'))}${w.otherA.length ? chip('oa', 'Autres actifs', !w.ex.has('oa')) : ''}${w.otherD.length ? chip('od', 'Autres dettes', !w.ex.has('od')) : ''}</div>`;
+    if (!full) h += `<p class="small mut patx-n">${w.ex.size} élément${w.ex.size > 1 ? 's' : ''} hors calcul · <button class="lnk" data-act="pat-all">tout remettre</button></p>`;
+    // Le chiffre et les deux barres
+    const ps = livePoles().map(p => { const s2 = w.ex.has('cash') ? null : lastSolde(p.id, curMonth()); return { p, v: (s2 ? Math.max(0, s2.amount) : 0) + sum(d.assets.filter(a => a.poleId === p.id && (isBien(a) ? !w.ex.has('a:' + a.id) : !w.ex.has('oa'))).map(a => a.value || 0)) }; }).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+    h += `<section class="panel pat-hero"><div class="ph-r"><span class="ph-l">Patrimoine net${full ? '' : ' (sélection)'}</span>${infoTip('Ce que tu possèdes (trésorerie, biens, placements, créances), moins ce que tu dois. Touche les pastilles au-dessus pour sortir un élément du calcul.')}</div><div class="pat-net amt ${w.net < 0 ? 'neg' : ''}">${eur0(w.net)}</div>${dNet != null ? `<div class="pat-sub"><span class="amt ${cls(dNet)}">${eur0(dNet, true)}</span> depuis ${esc(monthLabel(prev.m).split(' ')[0])}</div>` : '<div class="pat-sub"></div>'}`;
+    h += `<div class="pat-lab"><span>Possédé</span><b class="amt">${eurK(w.gross)}</b></div>${patBar(ps.map(x => ({ v: x.v, c: safeColor(x.p.color) })))}<div class="pat-leg">${ps.slice(0, 4).map(x => `<span><i style="background:${safeColor(x.p.color)}"></i>${esc(x.p.name)} <span class="amt">${eurK(x.v)}</span></span>`).join('')}</div>`;
+    h += `<div class="pat-lab"><span>À toi</span><b class="amt ${w.net < 0 ? 'neg' : 'pos'}">${w.gross ? Math.round(Math.max(0, w.net) / w.gross * 100) : 0} %</b></div>${patBar([{ v: Math.max(0, w.net), c: 'linear-gradient(90deg,#45e3a1,#5ee1ff)' }, { v: w.debts, c: 'repeating-linear-gradient(135deg,#2a3156 0 6px,#232a4c 6px 12px)' }], 0, 'tall')}<div class="pat-leg"><span><i style="background:#45e3a1"></i>À toi <span class="amt">${eurK(Math.max(0, w.net))}</span></span><span><i style="background:#2a3156"></i>Dettes <span class="amt">${eurK(w.debts)}</span></span></div></section>`;
+    // Chiffres clés, courts
+    const ltv = w.vb ? w.db / w.vb : null;
+    const tile = (lab, val, sub, extra, act) => `<div class="ptile${act ? ' tap' : ''}"${act || ''}><span>${lab}</span><b class="amt">${val}</b>${extra || ''}<small>${sub}</small></div>`;
+    h += `<div class="ptiles">`;
+    h += tile('Endettement', ltv == null ? '—' : Math.round(ltv * 100) + ' %', ltv == null ? 'prêts à relier' : `<span class="amt">${eurK(w.db)}</span> / <span class="amt">${eurK(w.vb)}</span>`, ltv == null ? '' : `<div class="gauge"><i style="width:${Math.min(100, ltv * 100).toFixed(1)}%;background:${ltv > 0.85 ? '#ff6b8b' : ltv > 0.7 ? '#f7c15a' : '#45e3a1'}"></i></div>`);
+    h += tile('Trésorerie', eurK(w.cash), w.since ? esc(monthShort(w.since)) : '—');
+    h += tile('Mensualités', eurK(w.mens), 'par mois');
+    h += tile('Revenus', eurK(w.inc), w.inc && w.mens ? `${Math.round(w.inc / w.mens * 100)} % des mensualités` : 'par mois');
+    h += `</div>`;
+    // Bien par bien
+    if (w.biens.length) {
+      h += `<section class="panel"><div class="ph"><h2>Tes biens</h2><small>${w.inB.length}/${w.biens.length}</small></div>`;
+      for (const a of w.biens.slice().sort((x, y) => (y.value || 0) - (x.value || 0))) {
+        const ds = debtsOf(a), dv = sum(ds.map(x => x.balance || 0)), val = a.value || 0, eq = val - dv, off = w.ex.has('a:' + a.id);
+        const sale = S.data.attendus.find(t => t.status === 'open' && t.amount > 0 && /vente/i.test(t.label) && norm(a.name).split(/[^a-z0-9]+/).some(wd => wd.length >= 5 && norm(t.label).includes(wd)));
+        h += `<div class="bien tap${off ? ' off' : ''}" data-act="asset-edit" data-id="${esc(a.id)}"><div class="bh"><b>${esc(shortName(a.name))}</b>${sale ? `<span class="tag warn">vente ${esc(sale.date ? dShort(sale.date) : 'prévue')}</span>` : ''}${off ? '<span class="tag">hors calcul</span>' : ''}<span class="sp"></span><b class="amt">${eurK(val)}</b></div>`;
+        h += eq >= 0 ? patBar([{ v: eq, c: 'linear-gradient(90deg,#45e3a1,#5ee1ff)' }, { v: dv, c: '#2a3156' }]) : patBar([{ v: dv, c: '#3b2340' }], 0, 'over');
+        h += `<div class="bf"><span>${eq >= 0 ? `<span class="pos amt">${eurK(eq)}</span> à toi${val ? ` · ${Math.round(eq / val * 100)} %` : ''}` : `<span class="neg amt">${eurK(eq)}</span> dette > valeur`}</span><span>${ds.length ? esc(loanNames(ds)) + ' ' : ''}${dv ? `<span class="amt">${eurK(dv)}</span>` : 'sans prêt'}</span></div>${a.income ? `<div class="bf"><span><span class="amt">${eur0(a.income)}</span>/mois</span><span>${val ? `${(a.income * 12 / val * 100).toFixed(1).replace('.', ',')} % brut/an` : ''}</span></div>` : ''}</div>`;
+      }
+      const un = unlinkedLoans();
+      if (un.length) h += `<button class="qrap" data-act="link-loans">${icon('map')}<span>${un.length} prêt${un.length > 1 ? 's' : ''} à relier à leur bien</span></button>`;
+      h += `</section>`;
+      // Et si les prix bougeaient
+      const be = w.vb && w.net > 0 ? Math.min(100, w.net / w.vb * 100) : null;
+      h += `<section class="panel whatif" data-vb="${w.vb}" data-db="${w.db}" data-net="${w.net}"><div class="ph"><h2>Et si les prix bougeaient ?</h2><b class="amt" id="wi-v">0 %</b></div><input type="range" class="rng" min="-30" max="30" step="5" value="0" data-inp="wi" aria-label="Variation de la valeur des biens"><div class="rng-l"><span>−30 %</span><span>0</span><span>+30 %</span></div><div class="ptiles two"><div class="ptile"><span>Net</span><b class="amt" id="wi-net">${eurK(w.net)}</b><small id="wi-d">inchangé</small></div><div class="ptile"><span>Endettement</span><b class="amt" id="wi-ltv">${ltv == null ? '—' : Math.round(ltv * 100) + ' %'}</b><small>des biens</small></div></div><p class="small mut" style="margin:10px 0 0">${be != null ? `Net positif tant que la baisse reste sous <b class="amt">${be.toFixed(1).replace('.', ',')} %</b>.` : 'Net déjà négatif : chaque baisse creuse l\'écart.'}</p></section>`;
+    } else if (unlinkedLoans().length) h += `<button class="qrap" data-act="link-loans">${icon('map')}<span>Relie tes prêts à tes biens</span></button>`;
+    // Où est l'argent
+    const byType = d.assetTypes.map(t => { const lst = d.assets.filter(a => a.typeId === t.id && (isBien(a) ? !w.ex.has('a:' + a.id) : !w.ex.has('oa'))); return { n: t.name, v: sum(lst.map(a => a.value || 0)), k: lst.length }; }).filter(x => x.v > 0);
+    if (w.cash > 0) byType.push({ n: 'Trésorerie', v: w.cash, k: 0 });
+    byType.sort((a, b) => b.v - a.v);
+    if (byType.length) { const mx = Math.max(1, ...byType.map(x => x.v)), tot = sum(byType.map(x => x.v)) || 1; h += `<section class="panel"><div class="ph"><h2>Où est ton argent</h2></div>${byType.map(x => `<div class="wrow"><div class="row"><span>${esc(x.n)}</span><span class="sp"></span><b class="amt">${eurK(x.v)}</b><span class="mut small wpct">${Math.round(x.v / tot * 100)} %</span></div><div class="cbar"><i style="width:${(x.v / mx * 100).toFixed(1)}%;background:linear-gradient(90deg,#5ee1ff,#8f7cff)"></i></div></div>`).join('')}</section>`; }
+    // Évolution
+    h += `<section class="panel"><div class="ph"><h2>Évolution</h2>${hist.length ? `<small>${esc(monthShort(hist[0].m))} →</small>` : ''}</div>${hist.length >= 2 ? worthSpark(hist) : `<p class="small mut" style="margin:0">Une photo par mois${hist.length ? `, depuis ${esc(monthLabel(hist[0].m))}` : ''} : la courbe se remplit toute seule.</p>`}</section>`;
+    // Détail, replié
+    h += `<details class="panel donebox"><summary><b>Tout le détail</b><small>${d.assets.length} actifs, ${d.debts.length} dettes</small>${icon('chev')}</summary><div class="lbl">Actifs</div>${d.assets.map(a => assetRow(a)).join('') || '<p class="small mut">Aucun actif.</p>'}<div class="lbl">Dettes</div>${d.debts.map(x => debtRow(x)).join('') || '<p class="small mut">Aucune dette.</p>'}<div class="actrow" style="margin:12px 0 0"><button class="btn" data-act="asset-add">${icon('plus')} Actif</button><button class="btn" data-act="debt-add">${icon('plus')} Dette</button></div></details>`;
+    h += `<button class="btn block mapbtn" data-act="go" data-v="societes">${icon('org')} Carte des sociétés<small>${d.entities.length ? `${d.entities.filter(e => e.kind !== 'personne').length} structures` : 'à dessiner'}</small></button>`;
+    return h;
+  }
+  function whatIf(t) {
+    const box = t.closest('.whatif'); if (!box) return;
+    const p = Number(t.value) || 0, vb = Number(box.dataset.vb), db = Number(box.dataset.db), net = Number(box.dataset.net), delta = Math.round(vb * p / 100), nvb = vb + delta;
+    $('#wi-v').textContent = (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %';
+    const n2 = net + delta, el = $('#wi-net'); el.textContent = eurK(n2); el.className = 'amt ' + (n2 < 0 ? 'neg' : '');
+    $('#wi-d').textContent = delta ? `${delta > 0 ? '+' : '−'}${eurK(Math.abs(delta))} sur les biens` : 'inchangé';
+    $('#wi-ltv').textContent = nvb > 0 && db ? Math.round(db / nvb * 100) + ' %' : '—';
+  }
+
+  const VIEWS = { lab: vLab, fx: vFx, societes: vOrg, echeances: vEch, fc: vFc, map: vMap, galaxy: vGalaxy, today: vToday, search: vSearch, dossier: vDossier, notes: vNotes, sim: vSim, home: vHome, ops: vOps, att: vAtt, assets: vAssets, pole: vPole, menu: vMenu, poles: vPoles, recurring: vRecurring, import: vImport, rules: vRules, cats: vCats, settings: vSettings };
 
   // ================= Actions =================
   const findOp = id => S.data.ops.find(o => o.id === id);
@@ -4309,7 +4500,30 @@ body.ro [data-act=goal-add],body.ro .goaladd{display:none!important}
     'pole-add': () => editPole(null),
     'pole-edit': t => editPole(pole(t.dataset.id)),
     'cat-open': t => catSheet(t.dataset.id),
-    'tip': t => { const el = document.getElementById(t.dataset.t); if (el) el.textContent = t.dataset.tip; },
+    'tip': t => {
+      const el = document.getElementById(t.dataset.t); if (!el) return; el.textContent = t.dataset.tip;
+      const b = document.createElement('button'); b.className = 'lnk tipgo'; b.textContent = 'Voir le détail';
+      if (t.dataset.dm && t.dataset.dk) { b.dataset.act = 'drill'; b.dataset.from = t.dataset.dm + '-01'; b.dataset.to = lastDayISO(t.dataset.dm); b.dataset.p = t.dataset.dp || ''; b.dataset.k = t.dataset.dk; if (t.dataset.dc) b.dataset.c = t.dataset.dc; el.append(' ', b); }
+      else if (t.dataset.fk) { b.dataset.act = 'fcdrill'; b.dataset.k = t.dataset.fk; b.dataset.p = t.dataset.fp || ''; el.append(' ', b); }
+    },
+    'drill': t => {
+      const ds = t.dataset; let from = ds.from, to = ds.to;
+      if (ds.pr) { if (S.period === 'year') { const y = S.month.slice(0, 4); from = y + '-01-01'; to = y + '-12-31'; } else { from = S.month + '-01'; to = lastDayISO(S.month); } }
+      const pids = ds.p ? ds.p.split(',').filter(Boolean) : null, k = ds.k || 'all', cats = k === 'cat' && ds.c != null ? ds.c.split(',') : null;
+      const one = from.slice(0, 7) === to.slice(0, 7), per = one ? cap(monthLabel(from.slice(0, 7))) : `${monthShort(from.slice(0, 7))} → ${monthShort(to.slice(0, 7))}`;
+      const title = k === 'in' ? 'Entrées' : k === 'out' ? 'Charges' : k === 'cat' ? (cats && cats.length === 1 ? catName(cats[0]) : 'Catégories') : 'Opérations';
+      closeSheet(); drillSheet({ pids, from, to, kind: k, cats, title, sub: `${pids ? (pids.length === 1 ? poleName(pids[0]) : pids.length + ' pôles') : 'Tous les pôles'} · ${per}` });
+    },
+    'fcdrill': t => { closeSheet(); fcDrillSheet(t.dataset.p || null, Number(t.dataset.k)); },
+    'lab-met': t => labToggle(l => { l.met = t.dataset.v; }),
+    'lab-per': t => labToggle(l => { l.per = t.dataset.v; }),
+    'lab-mode': t => labToggle(l => { l.mode = t.dataset.v; }),
+    'lab-pole': t => labToggle(l => { const i = l.off.indexOf(t.dataset.id); if (i >= 0) l.off.splice(i, 1); else l.off.push(t.dataset.id); }),
+    'lab-all': t => labToggle(l => { l.off = t.dataset.v === 'none' ? livePoles().map(p => p.id) : []; }),
+    'lab-cat': t => labToggle(l => { const pool = labCatsIn(livePoles().filter(p => !l.off.includes(p.id)).map(p => p.id), labMonths(l)); if (!l.cats.filter(c => pool.includes(c)).length) l.cats = pool.slice(0, 2); const i = l.cats.indexOf(t.dataset.v); if (i >= 0) l.cats.splice(i, 1); else if (l.cats.filter(c => pool.includes(c)).length >= 4) toast('4 catégories au plus'); else l.cats.push(t.dataset.v); }),
+    'lab-only': t => { const l = labState(); l.off = livePoles().map(p => p.id).filter(id => id !== t.dataset.id); persist(); goTab('lab'); },
+    'pat-ex': t => { const st = S.data.settings, ex = new Set(st.patEx || []); if (ex.has(t.dataset.v)) ex.delete(t.dataset.v); else ex.add(t.dataset.v); st.patEx = [...ex]; persist(); render(); },
+    'pat-all': () => { S.data.settings.patEx = []; persist(); render(); },
     'backup': () => exportBackup(),
     'validate-all': () => { let n = 0, left = 0; for (const o of S.data.ops) if (o.pending) { if (o.categoryId) { o.pending = false; n++; } else left++; } persist(); render(); toast(`${n} validée(s)${left ? `, ${left} à classer d'abord` : ''}`); },
     'op-ok': t => { const o = findOp(t.dataset.id); if (!o) return; o.pending = false; persist(); render(); toast('Validée'); },
